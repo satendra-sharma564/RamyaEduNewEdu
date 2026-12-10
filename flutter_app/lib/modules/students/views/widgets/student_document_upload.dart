@@ -1,11 +1,13 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class StudentDocumentUpload extends StatefulWidget {
   final String title;
   final String subtitle;
   final List<String> allowedExtensions;
   final ValueChanged<PlatformFile?> onSelected;
+  final int maxSizeMB;
 
   const StudentDocumentUpload({
     super.key,
@@ -13,6 +15,7 @@ class StudentDocumentUpload extends StatefulWidget {
     required this.subtitle,
     required this.allowedExtensions,
     required this.onSelected,
+    this.maxSizeMB = 5,
   });
 
   @override
@@ -22,6 +25,18 @@ class StudentDocumentUpload extends StatefulWidget {
 class _StudentDocumentUploadState extends State<StudentDocumentUpload> {
   PlatformFile? selectedFile;
 
+  // Future<void> pickFile() async {
+  //   final result = await FilePicker.platform.pickFiles(
+  //     type: FileType.custom,
+  //     allowedExtensions: widget.allowedExtensions,
+  //     withData: true,
+  //   );
+
+  //   if (result != null && result.files.isNotEmpty) {
+  //     setState(() => selectedFile = result.files.first);
+  //     widget.onSelected(selectedFile);
+  //   }
+  // }
   Future<void> pickFile() async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
@@ -29,10 +44,21 @@ class _StudentDocumentUploadState extends State<StudentDocumentUpload> {
       withData: true,
     );
 
-    if (result != null && result.files.isNotEmpty) {
-      setState(() => selectedFile = result.files.first);
-      widget.onSelected(selectedFile);
+    if (result == null || result.files.isEmpty) return;
+
+    final file = result.files.first;
+
+    if (file.size > widget.maxSizeMB * 1024 * 1024) {
+      Get.snackbar(
+        'File Too Large',
+        'Maximum allowed size is ${widget.maxSizeMB} MB.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
     }
+
+    setState(() => selectedFile = file);
+    widget.onSelected(file);
   }
 
   String get fileSize {

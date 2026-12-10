@@ -39,6 +39,7 @@ class StudentDocumentsSection extends StatelessWidget {
             title: 'Student Photo',
             subtitle: 'JPG, JPEG or PNG',
             allowedExtensions: const ['jpg', 'jpeg', 'png'],
+            maxSizeMB: 5,
             onSelected: onPhotoSelected,
           ),
           if (photoBytes != null) ...[
@@ -66,6 +67,7 @@ class StudentDocumentsSection extends StatelessWidget {
             title: 'Birth Certificate',
             subtitle: 'PDF, JPG or PNG',
             allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png'],
+            maxSizeMB: 10,
             onSelected: onCertificateSelected,
           ),
           if (certificateBytes != null) ...[
