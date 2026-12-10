@@ -1,0 +1,43 @@
+
+name: ramyaedu_app
+description: "RamyaEdu School Management System"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # State Management
+  get: ^4.6.6
+
+  # API Integration
+  dio: ^5.7.0
+
+  # Firebase
+  firebase_core: ^3.8.1
+  firebase_auth: ^5.3.4
+
+  # UI
+  google_fonts: ^6.2.1
+  fl_chart: ^0.69.2
+
+  # Utilities
+  intl: ^0.19.0
+  shared_preferences: ^2.3.3
+  file_picker: 8.3.7
+  public_file_saver: ^1.2.2
+  pdfrx: ^1.0.101
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
