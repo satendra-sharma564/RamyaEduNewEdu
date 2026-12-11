@@ -8,6 +8,7 @@ class StudentDocumentUpload extends StatefulWidget {
   final List<String> allowedExtensions;
   final ValueChanged<PlatformFile?> onSelected;
   final int maxSizeMB;
+  final bool clearSelection;
 
   const StudentDocumentUpload({
     super.key,
@@ -16,6 +17,7 @@ class StudentDocumentUpload extends StatefulWidget {
     required this.allowedExtensions,
     required this.onSelected,
     this.maxSizeMB = 5,
+    this.clearSelection = false,
   });
 
   @override
@@ -24,6 +26,14 @@ class StudentDocumentUpload extends StatefulWidget {
 
 class _StudentDocumentUploadState extends State<StudentDocumentUpload> {
   PlatformFile? selectedFile;
+  @override
+  void didUpdateWidget(covariant StudentDocumentUpload oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (selectedFile != null) {
+      setState(() => selectedFile = null);
+    }
+  }
 
   // Future<void> pickFile() async {
   //   final result = await FilePicker.platform.pickFiles(
@@ -37,6 +47,7 @@ class _StudentDocumentUploadState extends State<StudentDocumentUpload> {
   //     widget.onSelected(selectedFile);
   //   }
   // }
+
   Future<void> pickFile() async {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,

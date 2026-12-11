@@ -236,6 +236,23 @@ class AddStudentController extends GetxController {
       return;
     }
 
+    final studentController = Get.find<StudentController>();
+    final admission = admissionNo.text.trim().toLowerCase();
+
+    final isDuplicate = studentController.students.any((s) {
+      return s.admissionNo.trim().toLowerCase() == admission &&
+          s.id != student?.id;
+    });
+
+    if (isDuplicate) {
+      Get.snackbar(
+        'Duplicate Admission Number',
+        'This Admission Number is already registered.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
     final updatedStudent = StudentModel(
       id: student?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
       name: name.text.trim(),
@@ -258,12 +275,10 @@ class AddStudentController extends GetxController {
       birthCertificateExtension: birthCertificateExtension,
     );
 
-    final controller = Get.find<StudentController>();
-
     if (student == null) {
-      controller.addStudent(updatedStudent);
+      studentController.addStudent(updatedStudent);
     } else {
-      controller.updateStudent(updatedStudent);
+      studentController.updateStudent(updatedStudent);
     }
 
     Get.back();

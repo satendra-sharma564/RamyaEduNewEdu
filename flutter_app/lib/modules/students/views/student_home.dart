@@ -49,7 +49,13 @@ class StudentHome extends StatelessWidget {
           const SizedBox(height: 24),
           const StudentSummaryCards(),
           const SizedBox(height: 20),
-          StudentFilters(onSearch: controller.search),
+          Obx(
+            () => StudentFilters(
+              onSearch: controller.search,
+              onStatusChanged: controller.filterByStatus,
+              selectedStatus: controller.selectedStatus.value,
+            ),
+          ),
           const SizedBox(height: 20),
           Obx(
             () => StudentDataTable(

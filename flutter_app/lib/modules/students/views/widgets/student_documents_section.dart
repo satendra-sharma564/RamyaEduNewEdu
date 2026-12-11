@@ -41,6 +41,7 @@ class StudentDocumentsSection extends StatelessWidget {
             allowedExtensions: const ['jpg', 'jpeg', 'png'],
             maxSizeMB: 5,
             onSelected: onPhotoSelected,
+            clearSelection: photoBytes == null,
           ),
           if (photoBytes != null) ...[
             const SizedBox(height: 12),
@@ -69,6 +70,7 @@ class StudentDocumentsSection extends StatelessWidget {
             allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png'],
             maxSizeMB: 10,
             onSelected: onCertificateSelected,
+            clearSelection: certificateBytes == null,
           ),
           if (certificateBytes != null) ...[
             const SizedBox(height: 12),

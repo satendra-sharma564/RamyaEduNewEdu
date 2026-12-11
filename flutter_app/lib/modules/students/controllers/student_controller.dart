@@ -3,6 +3,7 @@ import '../models/student_model.dart';
 
 class StudentController extends GetxController {
   final searchQuery = ''.obs;
+  final selectedStatus = 'All'.obs;
 
   final students = <StudentModel>[
     const StudentModel(
@@ -43,13 +44,15 @@ class StudentController extends GetxController {
       (student) => student.id == updatedStudent.id,
     );
 
-    if (index != -1) {
-      students[index] = updatedStudent;
-    }
+    if (index != -1) students[index] = updatedStudent;
   }
 
   void search(String value) {
     searchQuery.value = value;
+  }
+
+  void filterByStatus(String status) {
+    selectedStatus.value = status;
   }
 
   void deleteStudent(String id) {
@@ -59,11 +62,18 @@ class StudentController extends GetxController {
   List<StudentModel> get filteredStudents {
     final query = searchQuery.value.toLowerCase().trim();
 
-    if (query.isEmpty) return students.toList();
-
     return students.where((student) {
-      return student.name.toLowerCase().contains(query) ||
-          student.admissionNo.toLowerCase().contains(query);
+      final matchesSearch = student.name.toLowerCase().contains(query) ||
+          student.admissionNo.toLowerCase().contains(query) ||
+          student.fatherName.toLowerCase().contains(query) ||
+          student.phone.toLowerCase().contains(query) ||
+          student.className.toLowerCase().contains(query) ||
+          student.section.toLowerCase().contains(query);
+
+      final matchesStatus = selectedStatus.value == 'All' ||
+          student.status.toLowerCase() == selectedStatus.value.toLowerCase();
+
+      return matchesSearch && matchesStatus;
     }).toList();
   }
 }
