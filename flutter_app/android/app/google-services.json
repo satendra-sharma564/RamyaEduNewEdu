@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "1063407216854",
+    "project_id": "ramyaedu-f96fa",
+    "storage_bucket": "ramyaedu-f96fa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1063407216854:android:bcefedb4c60b1256300177",
+        "android_client_info": {
+          "package_name": "com.ramyaedu.ramyaedu_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1063407216854-b57j8e61lvf7qkdnj9cqoacvttf09p9r.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDWkfEUe9uKGy1UB_9EtnHuhTr4LH0EoSM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1063407216854-b57j8e61lvf7qkdnj9cqoacvttf09p9r.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
