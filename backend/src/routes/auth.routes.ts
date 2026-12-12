@@ -18,8 +18,26 @@ const profileSchema = z.object({
 });
 
 // GET: Logged-in user's authentication details
+// router.get('/me', verifyFirebaseToken, (req, res) => {
+//     const authenticatedReq = req as AuthenticatedRequest;
+
+//     res.status(200).json({
+//         success: true,
+//         message: 'Authentication successful',
+//         user: authenticatedReq.user,
+//     });
+// });
+
 router.get('/me', verifyFirebaseToken, (req, res) => {
     const authenticatedReq = req as AuthenticatedRequest;
+
+    // Prevent browser caching of authentication responses.
+    res.setHeader(
+        'Cache-Control',
+        'no-store, no-cache, must-revalidate, proxy-revalidate'
+    );
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
 
     res.status(200).json({
         success: true,
@@ -27,7 +45,6 @@ router.get('/me', verifyFirebaseToken, (req, res) => {
         user: authenticatedReq.user,
     });
 });
-
 // GET: Logged-in user's profile
 router.get('/profile', verifyFirebaseToken, async (req, res) => {
     try {

@@ -34,10 +34,13 @@ dependencies:
   file_picker: 8.3.7
   public_file_saver: ^1.2.2
   pdfrx: ^1.0.101
+  retrofit: ^4.5.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  retrofit_generator: ^9.1.5
+  build_runner: ^2.4.13
 
 flutter:
   uses-material-design: true

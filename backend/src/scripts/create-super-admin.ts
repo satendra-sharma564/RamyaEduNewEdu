@@ -3,7 +3,7 @@ import 'dotenv/config';
 
 import { auth, db } from '../config/firebase.js';
 
-const SUPER_ADMIN_EMAIL = 'satendrasharma@gmail.com';
+const SUPER_ADMIN_EMAIL = 'satram168@gmail.com';
 
 async function createSuperAdmin() {
     try {

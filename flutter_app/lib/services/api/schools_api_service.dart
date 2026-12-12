@@ -1,0 +1,24 @@
+
+import 'package:dio/dio.dart';
+import 'package:retrofit/retrofit.dart';
+
+part 'schools_api_service.g.dart';
+
+@RestApi(baseUrl: 'http://localhost:5000')
+abstract class SchoolsApiService {
+  factory SchoolsApiService(
+    Dio dio, {
+    String? baseUrl,
+  }) = _SchoolsApiService;
+
+  @GET('/api/schools')
+  Future<dynamic> getSchools(
+    @Header('Authorization') String authorization,
+  );
+
+  @POST('/api/schools')
+  Future<dynamic> createSchool(
+    @Header('Authorization') String authorization,
+    @Body() Map<String, dynamic> body,
+  );
+}
