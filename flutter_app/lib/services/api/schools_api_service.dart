@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
@@ -20,5 +19,10 @@ abstract class SchoolsApiService {
   Future<dynamic> createSchool(
     @Header('Authorization') String authorization,
     @Body() Map<String, dynamic> body,
+  );
+
+  @GET('/api/schools/my-school')
+  Future<dynamic> getMySchool(
+    @Header('Authorization') String authorization,
   );
 }

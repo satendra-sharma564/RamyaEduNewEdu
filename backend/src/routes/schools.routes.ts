@@ -4,6 +4,7 @@ import { Router } from 'express';
 import {
     verifyFirebaseToken,
     requireRole,
+    type AuthenticatedRequest,
 } from '../middleware/auth.middleware.js';
 
 import { auth, db } from '../config/firebase.js';
@@ -38,10 +39,95 @@ const schoolSchema = z.object({
 
     adminPhone: z.string().trim().min(10).max(15),
 
-    adminPassword: z.string().min(8, 'Temporary password must be at least 8 characters'),
+    adminPassword: z
+        .string()
+        .min(8, 'Temporary password must be at least 8 characters'),
 });
 
-// GET: All registered schools
+// GET: Logged-in School Admin's own school details
+router.get(
+    '/my-school',
+    verifyFirebaseToken,
+    requireRole('school_admin'),
+    async (req, res) => {
+        try {
+            const authenticatedReq = req as AuthenticatedRequest;
+            const uid = authenticatedReq.user!.uid;
+
+            // Get schoolId from authenticated user's Firestore profile
+            const userSnapshot = await db
+                .collection('users')
+                .doc(uid)
+                .get();
+
+            if (!userSnapshot.exists) {
+                res.status(404).json({
+                    success: false,
+                    message: 'School Admin profile not found',
+                });
+                return;
+            }
+
+            const userData = userSnapshot.data();
+            const schoolId = userData?.schoolId;
+
+            if (
+                userData?.role !== 'school_admin' ||
+                typeof schoolId !== 'string' ||
+                !schoolId
+            ) {
+                res.status(403).json({
+                    success: false,
+                    message: 'School access could not be verified',
+                });
+                return;
+            }
+
+            const schoolSnapshot = await db
+                .collection('schools')
+                .doc(schoolId)
+                .get();
+
+            if (!schoolSnapshot.exists) {
+                res.status(404).json({
+                    success: false,
+                    message: 'School details not found',
+                });
+                return;
+            }
+
+            const school = schoolSnapshot.data();
+
+            // Verify school ownership
+            if (school?.adminUid !== uid) {
+                res.status(403).json({
+                    success: false,
+                    message: 'School ownership verification failed',
+                });
+                return;
+            }
+
+            res.setHeader('Cache-Control', 'no-store');
+
+            res.status(200).json({
+                success: true,
+                school: {
+                    id: schoolSnapshot.id,
+                    ...school,
+                },
+            });
+        } catch (error) {
+            console.error('Fetch my school error:', error);
+
+            res.status(500).json({
+                success: false,
+                message: 'Unable to load school details',
+            });
+        }
+    }
+);
+
+// GET: All registered schools (Super Admin only)
 router.get(
     '/',
     verifyFirebaseToken,

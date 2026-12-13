@@ -5,6 +5,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../bindings/schools/schools_binding.dart';
 import '../../controllers/schools/schools_controller.dart';
 import '../../models/schools/school_model.dart';
+import 'widgets/add_school_dialog.dart';
+import 'widgets/school_list_item.dart';
 
 class SchoolsPage extends StatelessWidget {
   const SchoolsPage({super.key});
@@ -17,9 +19,7 @@ class SchoolsPage extends StatelessWidget {
 
     final controller = Get.find<SchoolsController>();
 
-    return SchoolsManagementView(
-      controller: controller,
-    );
+    return SchoolsManagementView(controller: controller);
   }
 }
 
@@ -51,6 +51,16 @@ class SchoolsManagementView extends StatelessWidget {
     );
   }
 
+  void _openAddSchoolDialog(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AddSchoolDialog(controller: controller);
+      },
+    );
+  }
+
   Widget _buildHeader(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -79,12 +89,7 @@ class SchoolsManagementView extends StatelessWidget {
         );
 
         final button = ElevatedButton.icon(
-          onPressed: () {
-            Get.snackbar(
-              'Coming soon',
-              'School registration form will be added next.',
-            );
-          },
+          onPressed: () => _openAddSchoolDialog(context),
           icon: const Icon(Icons.add, size: 18),
           label: const Text('Add School'),
           style: ElevatedButton.styleFrom(
@@ -124,6 +129,14 @@ class SchoolsManagementView extends StatelessWidget {
 
   Widget _buildStatistics() {
     return Obx(() {
+      final total = controller.schools.length;
+      final active = controller.schools
+          .where((school) => school.status.toLowerCase() == 'active')
+          .length;
+      final inactive = controller.schools
+          .where((school) => school.status.toLowerCase() == 'inactive')
+          .length;
+
       return LayoutBuilder(
         builder: (context, constraints) {
           final columns = constraints.maxWidth >= 1000
@@ -132,27 +145,6 @@ class SchoolsManagementView extends StatelessWidget {
                   ? 2
                   : 1;
 
-          final cards = <Widget>[
-            _statCard(
-              'Total Schools',
-              controller.totalSchools.toString(),
-              Icons.apartment_outlined,
-              const Color(0xFF356AE6),
-            ),
-            _statCard(
-              'Active Schools',
-              controller.activeSchools.toString(),
-              Icons.check_circle_outline,
-              const Color(0xFF16A36A),
-            ),
-            _statCard(
-              'Inactive Schools',
-              controller.inactiveSchools.toString(),
-              Icons.pause_circle_outline,
-              const Color(0xFFE09A32),
-            ),
-          ];
-
           return GridView.count(
             crossAxisCount: columns,
             shrinkWrap: true,
@@ -160,7 +152,26 @@ class SchoolsManagementView extends StatelessWidget {
             crossAxisSpacing: 16,
             mainAxisSpacing: 16,
             childAspectRatio: columns == 1 ? 4.0 : 2.2,
-            children: cards,
+            children: [
+              _statCard(
+                'Total Schools',
+                total.toString(),
+                Icons.apartment_outlined,
+                const Color(0xFF356AE6),
+              ),
+              _statCard(
+                'Active Schools',
+                active.toString(),
+                Icons.check_circle_outline,
+                const Color(0xFF16A36A),
+              ),
+              _statCard(
+                'Inactive Schools',
+                inactive.toString(),
+                Icons.pause_circle_outline,
+                const Color(0xFFE09A32),
+              ),
+            ],
           );
         },
       );
@@ -266,9 +277,11 @@ class SchoolsManagementView extends StatelessWidget {
                 ),
               );
 
-              final filter = Obx(
-                () => DropdownButtonFormField<String>(
-                  value: controller.selectedStatus.value,
+              final filter = Obx(() {
+                final selectedStatus = controller.selectedStatus.value;
+
+                return DropdownButtonFormField<String>(
+                  value: selectedStatus,
                   decoration: InputDecoration(
                     labelText: 'Status',
                     filled: true,
@@ -297,8 +310,8 @@ class SchoolsManagementView extends StatelessWidget {
                       controller.updateStatusFilter(value);
                     }
                   },
-                ),
-              );
+                );
+              });
 
               if (isMobile) {
                 return Column(
@@ -327,7 +340,11 @@ class SchoolsManagementView extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Obx(() {
-            if (controller.isLoading.value) {
+            final isLoading = controller.isLoading.value;
+            final error = controller.errorMessage.value;
+            final schoolCount = controller.schools.length;
+
+            if (isLoading) {
               return const Center(
                 child: Padding(
                   padding: EdgeInsets.all(40),
@@ -336,11 +353,10 @@ class SchoolsManagementView extends StatelessWidget {
               );
             }
 
-            if (controller.errorMessage.value.isNotEmpty &&
-                controller.schools.isEmpty) {
+            if (error.isNotEmpty && schoolCount == 0) {
               return _emptyState(
                 Icons.cloud_off_outlined,
-                controller.errorMessage.value,
+                error,
                 action: TextButton.icon(
                   onPressed: controller.fetchSchools,
                   icon: const Icon(Icons.refresh),
@@ -354,7 +370,7 @@ class SchoolsManagementView extends StatelessWidget {
             if (schools.isEmpty) {
               return _emptyState(
                 Icons.apartment_outlined,
-                controller.schools.isEmpty
+                schoolCount == 0
                     ? 'No schools registered yet.'
                     : 'No schools match your search.',
               );
@@ -370,85 +386,8 @@ class SchoolsManagementView extends StatelessWidget {
   Widget _buildSchoolItems(List<SchoolModel> schools) {
     return Column(
       children: schools.map((school) {
-        return Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFAFBFD),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: const Color(0xFFE9EDF4),
-            ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                height: 44,
-                width: 44,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEAF0FF),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.apartment,
-                  color: Color(0xFF356AE6),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      school.schoolName,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                        color: AppTheme.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      '${school.schoolCode} • ${school.email}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              _statusBadge(school.status),
-            ],
-          ),
-        );
+        return SchoolListItem(school: school);
       }).toList(),
-    );
-  }
-
-  Widget _statusBadge(String status) {
-    final isActive = status.toLowerCase() == 'active';
-
-    final color = isActive ? const Color(0xFF16A36A) : const Color(0xFFE09A32);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 6,
-      ),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.10),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        status.toUpperCase(),
-        style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
-          color: color,
-        ),
-      ),
     );
   }
 

@@ -5,11 +5,13 @@ import '../../../../core/theme/app_theme.dart';
 class SuperAdminHeader extends StatelessWidget {
   final String title;
   final VoidCallback? onMenuPressed;
+  final VoidCallback? onProfilePressed;
 
   const SuperAdminHeader({
     super.key,
     required this.title,
     this.onMenuPressed,
+    this.onProfilePressed,
   });
 
   @override
@@ -62,13 +64,17 @@ class SuperAdminHeader extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 14),
-          const CircleAvatar(
-            radius: 18,
-            backgroundColor: AppTheme.primary,
-            child: Icon(
-              Icons.person_outline,
-              color: Colors.white,
-              size: 20,
+          InkWell(
+            onTap: onProfilePressed,
+            borderRadius: BorderRadius.circular(30),
+            child: const CircleAvatar(
+              radius: 18,
+              backgroundColor: AppTheme.primary,
+              child: Icon(
+                Icons.person_outline,
+                color: Colors.white,
+                size: 20,
+              ),
             ),
           ),
           const SizedBox(width: 9),
