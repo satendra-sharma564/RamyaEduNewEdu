@@ -13,9 +13,7 @@ class _SchoolsApiService implements SchoolsApiService {
     this._dio, {
     this.baseUrl,
     this.errorLogger,
-  }) {
-    baseUrl ??= 'http://localhost:5000';
-  }
+  });
 
   final Dio _dio;
 

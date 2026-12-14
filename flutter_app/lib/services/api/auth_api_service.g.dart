@@ -13,9 +13,7 @@ class _AuthApiService implements AuthApiService {
     this._dio, {
     this.baseUrl,
     this.errorLogger,
-  }) {
-    baseUrl ??= 'http://localhost:5000';
-  }
+  });
 
   final Dio _dio;
 

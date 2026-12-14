@@ -3,7 +3,7 @@ import 'package:retrofit/retrofit.dart';
 
 part 'branding_api_service.g.dart';
 
-@RestApi(baseUrl: 'http://localhost:5000')
+@RestApi()
 abstract class BrandingApiService {
   factory BrandingApiService(
     Dio dio, {

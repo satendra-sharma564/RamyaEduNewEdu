@@ -3,7 +3,7 @@ import 'package:retrofit/retrofit.dart';
 
 part 'super_admin_api_service.g.dart';
 
-@RestApi(baseUrl: 'http://localhost:5000')
+@RestApi()
 abstract class SuperAdminApiService {
   factory SuperAdminApiService(
     Dio dio, {

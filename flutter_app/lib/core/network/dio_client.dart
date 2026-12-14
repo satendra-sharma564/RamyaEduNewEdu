@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 
 typedef TokenProvider = Future<String?> Function();
 
@@ -12,6 +13,15 @@ class DioClient {
     defaultValue: 'http://localhost:5000',
   );
 
+  static String get resolvedBaseUrl {
+    const envUrl = String.fromEnvironment('API_BASE_URL');
+    if (envUrl.isNotEmpty) return envUrl;
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      return 'http://10.0.2.2:5000';
+    }
+    return defaultBaseUrl;
+  }
+
   static final Dio instance = createClient();
 
   static Dio createClient({
@@ -20,7 +30,7 @@ class DioClient {
   }) {
     final dio = Dio(
       BaseOptions(
-        baseUrl: baseUrl ?? defaultBaseUrl,
+        baseUrl: baseUrl ?? resolvedBaseUrl,
         connectTimeout: const Duration(seconds: 15),
         receiveTimeout: const Duration(seconds: 15),
         sendTimeout: const Duration(seconds: 15),

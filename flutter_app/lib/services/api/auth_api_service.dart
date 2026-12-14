@@ -5,7 +5,7 @@ import '../../modules/auth/models/auth_me_response.dart';
 
 part 'auth_api_service.g.dart';
 
-@RestApi(baseUrl: 'http://localhost:5000')
+@RestApi()
 abstract class AuthApiService {
   factory AuthApiService(
     Dio dio, {

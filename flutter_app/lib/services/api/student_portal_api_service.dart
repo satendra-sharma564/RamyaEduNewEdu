@@ -3,7 +3,7 @@ import 'package:retrofit/retrofit.dart';
 
 part 'student_portal_api_service.g.dart';
 
-@RestApi(baseUrl: 'http://localhost:5000')
+@RestApi()
 abstract class StudentPortalApiService {
   factory StudentPortalApiService(
     Dio dio, {
