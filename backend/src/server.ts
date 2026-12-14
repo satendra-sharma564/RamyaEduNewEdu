@@ -19,6 +19,7 @@ import campusRoutes from './routes/campus.routes.js';
 import teacherRoutes from './routes/teacher.routes.js';
 import studentPortalRoutes from './routes/student-portal.routes.js';
 import parentPortalRoutes from './routes/parent-portal.routes.js';
+import staffPortalRoutes from './routes/staff-portal.routes.js';
 
 import googleDriveRoutes from './routes/google-drive.routes.js';
 import googleDriveUploadRoutes from './routes/google-drive-upload.routes.js';
@@ -74,6 +75,7 @@ app.use('/api/campus', campusRoutes);
 app.use('/api/teacher', teacherRoutes);
 app.use('/api/student-portal', studentPortalRoutes);
 app.use('/api/parent-portal', parentPortalRoutes);
+app.use('/api/staff-portal', staffPortalRoutes);
 
 // Google Drive
 app.use('/api/google-drive', googleDriveRoutes);

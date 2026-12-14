@@ -52,7 +52,13 @@ class NoticesPage extends StatelessWidget {
                   DropdownButtonFormField<String>(
                     value: audience,
                     decoration: const InputDecoration(labelText: 'Audience'),
-                    items: const ['All', 'Students', 'Parents', 'Teachers']
+                    items: const [
+                      'All',
+                      'Students',
+                      'Parents',
+                      'Teachers',
+                      'Staff',
+                    ]
                         .map((a) => DropdownMenuItem(value: a, child: Text(a)))
                         .toList(),
                     onChanged: (v) {

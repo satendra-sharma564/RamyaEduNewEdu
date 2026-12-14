@@ -7,6 +7,7 @@ import 'package:ramyaedu_app/layouts/views/school_admin_layout.dart';
 import 'package:ramyaedu_app/modules/auth/controllers/auth_controller.dart';
 import 'package:ramyaedu_app/modules/auth/views/login_screen.dart';
 import 'package:ramyaedu_app/modules/parent_panel/views/parent_layout.dart';
+import 'package:ramyaedu_app/modules/staff_panel/views/staff_layout.dart';
 import 'package:ramyaedu_app/modules/student_panel/views/student_layout.dart';
 import 'package:ramyaedu_app/modules/super_admin/bindings/super_admin_dashboard_binding.dart';
 import 'package:ramyaedu_app/modules/super_admin/controllers/super_admin_layout_controller.dart';
@@ -148,6 +149,8 @@ class _RoleAuthGateState extends State<RoleAuthGate> {
           return const StudentLayout();
         case 'parent':
           return const ParentLayout();
+        case 'non_teaching_staff':
+          return const StaffLayout();
         default:
           return Scaffold(
             backgroundColor: AppTheme.background,

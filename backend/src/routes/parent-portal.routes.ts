@@ -182,7 +182,7 @@ router.get(
                     },
                     school: {
                         schoolId: ctx.schoolId,
-                        name: String(school.name ?? ''),
+                        name: String(school.name || school.schoolName || ''),
                         schoolCode: String(school.schoolCode ?? ctx.schoolId),
                         phone: String(school.phone ?? ''),
                     },

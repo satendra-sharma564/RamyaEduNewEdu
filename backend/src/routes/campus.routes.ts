@@ -36,7 +36,7 @@ export const noticeSchema = z.object({
     title: z.string().trim().min(2).max(160),
     description: z.string().trim().min(4).max(1200),
     audience: z
-        .enum(['All', 'Students', 'Parents', 'Teachers'])
+        .enum(['All', 'Students', 'Parents', 'Teachers', 'Staff'])
         .default('All'),
     priority: z.enum(['Normal', 'Important', 'Urgent']).default('Normal'),
 });

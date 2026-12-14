@@ -157,14 +157,18 @@ export interface TeacherContext {
     email: string;
     employeeId: string;
     subjectOrDepartment: string;
+    roleCategory?: string;
+    phone?: string;
 }
 
 /**
- * Resolves the verified teacher context and active school ownership for a logged-in teacher UID.
+ * Resolves a verified active staff member context (teacher or non_teaching_staff) for an active school.
  */
-export async function resolveTeacherContext(
+async function resolveStaffMemberContext(
     req: AuthenticatedRequest,
-    res: Response
+    res: Response,
+    expectedRole: 'teacher' | 'non_teaching_staff',
+    roleLabel: string
 ): Promise<TeacherContext | null> {
     const uid = req.user?.uid;
     if (!uid) {
@@ -179,17 +183,17 @@ export async function resolveTeacherContext(
     if (!userSnap.exists) {
         res.status(403).json({
             success: false,
-            message: 'Teacher profile not found',
+            message: `${roleLabel} profile not found`,
         });
         return null;
     }
 
     const u = userSnap.data() ?? {};
     const schoolId = typeof u.schoolId === 'string' ? u.schoolId : '';
-    if (u.role !== 'teacher' || !schoolId) {
+    if (u.role !== expectedRole || !schoolId) {
         res.status(403).json({
             success: false,
-            message: 'Teacher school access could not be verified',
+            message: `${roleLabel} school access could not be verified`,
         });
         return null;
     }
@@ -197,7 +201,7 @@ export async function resolveTeacherContext(
     if (String(u.status ?? 'active').toLowerCase() !== 'active') {
         res.status(403).json({
             success: false,
-            message: 'Teacher account is inactive. Contact School Admin.',
+            message: `${roleLabel} account is inactive. Contact School Admin.`,
         });
         return null;
     }
@@ -218,6 +222,8 @@ export async function resolveTeacherContext(
     let employeeId = String(u.employeeId ?? '');
     let subjectOrDepartment = String(u.subjectOrDepartment ?? '');
     let name = String(u.name ?? '');
+    let roleCategory = expectedRole === 'teacher' ? 'Teacher' : 'Non-Teaching Staff';
+    let phone = String(u.phone ?? '');
 
     if (staffId) {
         const staffSnap = await db
@@ -240,6 +246,8 @@ export async function resolveTeacherContext(
             subjectOrDepartment = String(
                 sd.subjectOrDepartment ?? subjectOrDepartment
             );
+            roleCategory = String(sd.roleCategory ?? roleCategory);
+            phone = String(sd.phone ?? phone);
         }
     }
 
@@ -251,7 +259,34 @@ export async function resolveTeacherContext(
         email: String(u.email ?? req.user?.email ?? ''),
         employeeId,
         subjectOrDepartment,
+        roleCategory,
+        phone,
     };
+}
+
+/**
+ * Resolves the verified teacher context and active school ownership for a logged-in teacher UID.
+ */
+export async function resolveTeacherContext(
+    req: AuthenticatedRequest,
+    res: Response
+): Promise<TeacherContext | null> {
+    return resolveStaffMemberContext(req, res, 'teacher', 'Teacher');
+}
+
+/**
+ * Resolves the verified non-teaching staff context and active school ownership for a logged-in staff UID.
+ */
+export async function resolveNonTeachingStaffContext(
+    req: AuthenticatedRequest,
+    res: Response
+): Promise<TeacherContext | null> {
+    return resolveStaffMemberContext(
+        req,
+        res,
+        'non_teaching_staff',
+        'Staff'
+    );
 }
 
 export interface StudentContext {

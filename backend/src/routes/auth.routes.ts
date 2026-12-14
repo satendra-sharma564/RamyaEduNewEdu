@@ -42,7 +42,16 @@ router.get('/profile', verifyFirebaseToken, async (req, res) => {
         const uid = authenticatedReq.user!.uid;
         const role = authenticatedReq.user!.role;
 
-        if (!['super_admin', 'school_admin', 'teacher', 'student', 'parent'].includes(role || '')) {
+        if (
+            ![
+                'super_admin',
+                'school_admin',
+                'teacher',
+                'student',
+                'parent',
+                'non_teaching_staff',
+            ].includes(role || '')
+        ) {
             res.status(403).json({
                 success: false,
                 message: 'Profile access denied',
@@ -51,7 +60,7 @@ router.get('/profile', verifyFirebaseToken, async (req, res) => {
         }
 
         const [authUser, profileSnapshot] = await Promise.all([
-            auth.getUser(uid),
+            auth.getUser(uid).catch(() => null),
             db.collection('users').doc(uid).get(),
         ]);
 
@@ -63,12 +72,12 @@ router.get('/profile', verifyFirebaseToken, async (req, res) => {
             success: true,
             profile: {
                 uid,
-                name: profile?.name || authUser.displayName || '',
-                email: authUser.email || '',
+                name: profile?.name || authUser?.displayName || '',
+                email: authUser?.email || profile?.email || authenticatedReq.user?.email || '',
                 phone: profile?.phone || '',
                 role,
                 schoolId: profile?.schoolId || null,
-                photoURL: authUser.photoURL || '',
+                photoURL: authUser?.photoURL || '',
             },
         });
     } catch (error) {
@@ -88,7 +97,16 @@ router.put('/profile', verifyFirebaseToken, async (req, res) => {
         const uid = authenticatedReq.user!.uid;
         const role = authenticatedReq.user!.role;
 
-        if (!['super_admin', 'school_admin', 'teacher', 'student', 'parent'].includes(role || '')) {
+        if (
+            ![
+                'super_admin',
+                'school_admin',
+                'teacher',
+                'student',
+                'parent',
+                'non_teaching_staff',
+            ].includes(role || '')
+        ) {
             res.status(403).json({
                 success: false,
                 message: 'Profile update denied',
@@ -145,7 +163,7 @@ router.put('/profile', verifyFirebaseToken, async (req, res) => {
             { merge: true }
         );
 
-        // Keep School Admin / Teacher profile details synchronized.
+        // Keep School Admin / Staff profile details synchronized.
         if (role === 'school_admin' && existingProfile?.schoolId) {
             await db
                 .collection('schools')
@@ -156,7 +174,7 @@ router.put('/profile', verifyFirebaseToken, async (req, res) => {
                     updatedAt: FieldValue.serverTimestamp(),
                 });
         } else if (
-            role === 'teacher' &&
+            (role === 'teacher' || role === 'non_teaching_staff') &&
             existingProfile?.schoolId &&
             existingProfile?.staffId
         ) {

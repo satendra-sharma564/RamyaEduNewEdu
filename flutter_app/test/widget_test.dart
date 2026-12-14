@@ -41,6 +41,15 @@ import 'package:ramyaedu_app/modules/school_admin/views/google_drive_page.dart';
 import 'package:ramyaedu_app/modules/school_admin/views/school_documents_page.dart';
 import 'package:ramyaedu_app/modules/settings/controllers/school_settings_controller.dart';
 import 'package:ramyaedu_app/modules/settings/views/school_settings_page.dart';
+import 'package:ramyaedu_app/modules/staff_panel/controllers/staff_layout_controller.dart';
+import 'package:ramyaedu_app/modules/staff_panel/controllers/staff_portal_controllers.dart';
+import 'package:ramyaedu_app/modules/staff_panel/models/staff_portal_models.dart';
+import 'package:ramyaedu_app/modules/staff_panel/views/staff_fees_page.dart';
+import 'package:ramyaedu_app/modules/staff_panel/views/staff_layout.dart';
+import 'package:ramyaedu_app/modules/staff_panel/views/staff_library_page.dart';
+import 'package:ramyaedu_app/modules/staff_panel/views/staff_notices_page.dart';
+import 'package:ramyaedu_app/modules/staff_panel/views/staff_profile_page.dart';
+import 'package:ramyaedu_app/modules/staff_panel/views/staff_transport_page.dart';
 import 'package:ramyaedu_app/modules/students/controllers/add_student_controller.dart';
 import 'package:ramyaedu_app/modules/students/controllers/student_controller.dart';
 import 'package:ramyaedu_app/modules/students/models/student_model.dart';
@@ -824,5 +833,88 @@ void main() {
       'sentAt': '2026-12-14T01:00:00Z',
     });
     expect(msg.targetClass, 'Grade 8-A');
+  });
+
+  testWidgets('All Non-Teaching Staff portal modules & mobile drawer render cleanly',
+      (tester) async {
+    tester.view.physicalSize = const Size(480, 820);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    Get.put(StaffLayoutController());
+    Get.put(StaffPortalDashboardController(autoFetch: false));
+    Get.put(StaffTransportController(autoFetch: false));
+    Get.put(StaffLibraryController(autoFetch: false));
+    Get.put(StaffFeesController(autoFetch: false));
+    Get.put(StaffNoticesDirectoryController(autoFetch: false));
+
+    await tester.pumpWidget(
+      GetMaterialApp(
+        theme: AppTheme.lightTheme,
+        home: const StaffLayout(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Active Bus Routes'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+
+    expect(find.text('STAFF PORTAL'), findsOneWidget);
+    await tester.tap(find.text('Library Desk'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add Book'), findsOneWidget);
+
+    for (final (widget, heading) in <(Widget, String)>[
+      (const StaffTransportPage(), 'Transport Desk'),
+      (const StaffLibraryPage(), 'Library Desk'),
+      (const StaffFeesPage(), 'Fee Counter'),
+      (const StaffNoticesPage(), 'Notices & Staff Directory'),
+      (const StaffProfilePage(), 'My Profile'),
+    ]) {
+      await tester.pumpWidget(
+        GetMaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(body: widget),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(heading), findsWidgets);
+    }
+  });
+
+  test('StaffPortalDashboardModel parses summary and staff profile cleanly', () {
+    final model = StaffPortalDashboardModel.fromJson({
+      'schoolName': 'Ramya Public School',
+      'staffProfile': {
+        'uid': 'staff-uid-1',
+        'staffId': 'stf-1',
+        'name': 'Ramesh Kumar',
+        'email': 'ramesh@ramyaedu.in',
+        'phone': '9876543210',
+        'employeeId': 'EMP-201',
+        'subjectOrDepartment': 'Accounts & Library',
+        'roleCategory': 'Non-Teaching Staff',
+      },
+      'summary': {
+        'totalRoutes': 6,
+        'activeRoutes': 5,
+        'maintenanceRoutes': 1,
+        'totalBookTitles': 120,
+        'totalBookCopies': 450,
+        'availableBookCopies': 390,
+        'pendingInvoices': 14,
+        'pendingFeeBalance': 42000,
+        'totalStaffCount': 22,
+        'noticesCount': 2,
+      },
+      'recentNotices': [],
+    });
+    expect(model.schoolName, 'Ramya Public School');
+    expect(model.profile.employeeId, 'EMP-201');
+    expect(model.activeRoutes, 5);
+    expect(model.availableBookCopies, 390);
+    expect(model.pendingFeeBalance, 42000.0);
   });
 }

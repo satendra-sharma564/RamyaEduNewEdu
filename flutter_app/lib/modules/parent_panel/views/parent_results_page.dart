@@ -62,14 +62,15 @@ class ParentResultsPage extends StatelessWidget {
                   ],
                   rows: controller.results.map((r) {
                     final graded = r.marksObtained != null;
+                    final passed = graded &&
+                        (r.marksObtained! >= r.passingMarks ||
+                            r.remarks.toLowerCase() == 'pass');
                     final scoreText = graded
                         ? '${r.marksObtained!.toStringAsFixed(0)} / ${r.maxMarks}'
                         : 'Pending (Max ${r.maxMarks})';
                     final color = !graded
                         ? Colors.orange
-                        : (r.remarks.toLowerCase() == 'pass'
-                            ? Colors.green
-                            : Colors.red);
+                        : (passed ? Colors.green : Colors.red);
                     return DataRow(
                       cells: [
                         DataCell(Text(

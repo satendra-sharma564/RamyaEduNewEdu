@@ -169,7 +169,7 @@ router.get(
                     },
                     school: {
                         schoolId: ctx.schoolId,
-                        name: String(school.name ?? ''),
+                        name: String(school.name || school.schoolName || ''),
                         schoolCode: String(school.schoolCode ?? ctx.schoolId),
                     },
                     attendancePercent:
@@ -364,7 +364,6 @@ router.get(
                 .collection('schools')
                 .doc(ctx.schoolId)
                 .collection('timetable')
-                .orderBy('periodNumber')
                 .get();
 
             const slots = snap.docs
@@ -378,7 +377,12 @@ router.get(
                         !secVal ||
                         secVal === ctx.section.trim().toLowerCase();
                     return clsMatch && secMatch;
-                });
+                })
+                .sort(
+                    (a: Record<string, unknown>, b: Record<string, unknown>) =>
+                        Number(a.periodNumber ?? 0) -
+                        Number(b.periodNumber ?? 0)
+                );
 
             res.status(200).json({ success: true, slots });
         } catch (error) {
