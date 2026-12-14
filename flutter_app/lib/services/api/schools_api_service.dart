@@ -21,6 +21,13 @@ abstract class SchoolsApiService {
     @Body() Map<String, dynamic> body,
   );
 
+  @PATCH('/api/schools/{id}/status')
+  Future<dynamic> updateSchoolStatus(
+    @Header('Authorization') String authorization,
+    @Path('id') String id,
+    @Body() Map<String, dynamic> body,
+  );
+
   @GET('/api/schools/my-school')
   Future<dynamic> getMySchool(
     @Header('Authorization') String authorization,

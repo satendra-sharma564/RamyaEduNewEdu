@@ -1,12 +1,14 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:pdfrx/pdfrx.dart';
 import 'package:public_file_saver/public_file_saver.dart';
 
+import '../controllers/student_controller.dart';
 import '../models/student_model.dart';
 
-class StudentDetailsScreen extends StatelessWidget {
+class StudentDetailsScreen extends StatefulWidget {
   final StudentModel student;
 
   const StudentDetailsScreen({
@@ -14,6 +16,46 @@ class StudentDetailsScreen extends StatelessWidget {
     required this.student,
     required bool isEditing,
   });
+
+  @override
+  State<StudentDetailsScreen> createState() => _StudentDetailsScreenState();
+}
+
+class _StudentDetailsScreenState extends State<StudentDetailsScreen> {
+  late StudentModel student;
+  bool _loadingDocs = false;
+
+  @override
+  void initState() {
+    super.initState();
+    student = widget.student;
+    _loadRemoteDocumentsIfNeeded();
+  }
+
+  Future<void> _loadRemoteDocumentsIfNeeded() async {
+    final needsPhoto =
+        student.photoBytes == null && student.photoFileId.isNotEmpty;
+    final needsCert = student.birthCertificateBytes == null &&
+        student.birthCertificateFileId.isNotEmpty;
+    if ((!needsPhoto && !needsCert) || !Get.isRegistered<StudentController>()) {
+      return;
+    }
+
+    setState(() => _loadingDocs = true);
+    try {
+      final hydrated =
+          await Get.find<StudentController>().loadStudentDocumentPreviews(
+        student,
+      );
+      if (mounted) {
+        setState(() => student = hydrated);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _loadingDocs = false);
+      }
+    }
+  }
 
   Widget _info(String title, String value, IconData icon) {
     return ListTile(
@@ -145,6 +187,11 @@ class StudentDetailsScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
+            if (_loadingDocs)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: LinearProgressIndicator(),
+              ),
             if (student.photoBytes != null)
               ClipRRect(
                 borderRadius: BorderRadius.circular(12),

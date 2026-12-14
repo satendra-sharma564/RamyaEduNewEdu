@@ -128,4 +128,36 @@ class SchoolsRepository {
       );
     }
   }
+
+  Future<SchoolModel> updateSchoolStatus(
+    String id,
+    String status,
+  ) async {
+    try {
+      final authorization = await _getAuthorizationHeader();
+
+      final response = await _schoolsApiService.updateSchoolStatus(
+        authorization,
+        id,
+        {'status': status},
+      );
+
+      if (response is! Map ||
+          response['success'] != true ||
+          response['school'] is! Map) {
+        throw Exception('Invalid response from server.');
+      }
+
+      return SchoolModel.fromJson(
+        Map<String, dynamic>.from(response['school'] as Map),
+      );
+    } on DioException catch (error) {
+      throw Exception(
+        _getErrorMessage(
+          error,
+          'Unable to update school status.',
+        ),
+      );
+    }
+  }
 }

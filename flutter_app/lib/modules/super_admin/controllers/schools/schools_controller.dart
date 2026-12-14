@@ -1,6 +1,7 @@
 
 import 'package:get/get.dart';
 
+import 'package:ramyaedu_app/modules/super_admin/controllers/super_admin_dashboard_controller.dart';
 import '../../models/schools/school_model.dart';
 import '../../services/schools/schools_repository.dart';
 
@@ -97,6 +98,7 @@ class SchoolsController extends GetxController {
     try {
       await _repository.createSchool(schoolData);
       await fetchSchools();
+      SuperAdminDashboardController.refreshIfRegistered();
       return true;
     } catch (error) {
       errorMessage.value = error.toString().replaceFirst(
@@ -106,6 +108,32 @@ class SchoolsController extends GetxController {
       return false;
     } finally {
       isCreating.value = false;
+    }
+  }
+
+  Future<bool> toggleSchoolStatus(SchoolModel school) async {
+    final targetStatus =
+        school.status.toLowerCase() == 'active' ? 'inactive' : 'active';
+    try {
+      final updated = await _repository.updateSchoolStatus(
+        school.id.isNotEmpty ? school.id : school.schoolCode,
+        targetStatus,
+      );
+      updateSchool(updated);
+      SuperAdminDashboardController.refreshIfRegistered();
+      Get.snackbar(
+        'Status Updated',
+        '${school.schoolName} marked as ${targetStatus.toUpperCase()}.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return true;
+    } catch (error) {
+      Get.snackbar(
+        'Update Failed',
+        error.toString().replaceFirst('Exception: ', ''),
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return false;
     }
   }
 }

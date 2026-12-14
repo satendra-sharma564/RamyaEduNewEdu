@@ -73,7 +73,12 @@ class SuperAdminSidebar extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 5),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(10),
-                      onTap: () => controller.selectMenu(index),
+                      onTap: () {
+                        controller.selectMenu(index);
+                        if (Scaffold.maybeOf(context)?.isDrawerOpen == true) {
+                          Scaffold.maybeOf(context)?.closeDrawer();
+                        }
+                      },
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,

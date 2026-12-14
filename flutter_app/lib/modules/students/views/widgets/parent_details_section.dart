@@ -48,7 +48,7 @@ class ParentDetailsSection extends StatelessWidget {
               SizedBox(
                 width: width,
                 child: StudentFormField(
-                  label: 'Mobile Number',
+                  label: 'Mobile Number *',
                   hint: 'Enter 10 digit mobile number',
                   controller: controller.phone,
                   icon: Icons.phone_outlined,

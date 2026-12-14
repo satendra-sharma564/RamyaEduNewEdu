@@ -297,4 +297,64 @@ router.post(
     }
 );
 
+export const schoolStatusSchema = z.object({
+    status: z.enum(['active', 'inactive']),
+});
+
+// PATCH: Update school status (Super Admin only)
+router.patch(
+    '/:id/status',
+    verifyFirebaseToken,
+    requireRole('super_admin'),
+    async (req, res) => {
+        try {
+            const rawId = req.params.id;
+            const id = Array.isArray(rawId) ? rawId[0] ?? '' : rawId ?? '';
+            const parsed = schoolStatusSchema.safeParse(req.body);
+            if (!parsed.success) {
+                res.status(400).json({
+                    success: false,
+                    message: 'Status must be active or inactive',
+                });
+                return;
+            }
+
+            const schoolRef = db.collection('schools').doc(id);
+            const snap = await schoolRef.get();
+            if (!snap.exists) {
+                res.status(404).json({
+                    success: false,
+                    message: 'School not found',
+                });
+                return;
+            }
+
+            await schoolRef.update({
+                status: parsed.data.status,
+                updatedAt: FieldValue.serverTimestamp(),
+            });
+
+            const adminUid = snap.data()?.adminUid;
+            if (typeof adminUid === 'string' && adminUid) {
+                await db.collection('users').doc(adminUid).update({
+                    status: parsed.data.status,
+                    updatedAt: FieldValue.serverTimestamp(),
+                });
+            }
+
+            const updated = await schoolRef.get();
+            res.status(200).json({
+                success: true,
+                school: { id: updated.id, ...updated.data() },
+            });
+        } catch (error) {
+            console.error('Update school status error:', error);
+            res.status(500).json({
+                success: false,
+                message: 'Unable to update school status',
+            });
+        }
+    }
+);
+
 export default router;

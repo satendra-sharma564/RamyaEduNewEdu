@@ -12,7 +12,7 @@ class DashboardStatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Row(
           children: [
             CircleAvatar(
@@ -22,6 +22,7 @@ class DashboardStatCard extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -32,17 +33,22 @@ class DashboardStatCard extends StatelessWidget {
                         color: AppTheme.textSecondary,
                         fontSize: 11,
                       )),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 3),
                   Text(stat.value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppTheme.textPrimary,
-                        fontSize: 21,
+                        fontSize: 20,
                         fontWeight: FontWeight.bold,
                       )),
+                  const SizedBox(height: 2),
                   Text(stat.subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: AppTheme.textSecondary,
-                        fontSize: 9,
+                        fontSize: 10,
                       )),
                 ],
               ),

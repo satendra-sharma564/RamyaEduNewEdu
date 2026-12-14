@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 
+import 'package:ramyaedu_app/modules/dashboard/controllers/dashboard_controller.dart';
+
 class SchoolAdminMenuItem {
   final String title;
   final String subtitle;
@@ -106,6 +108,9 @@ class SchoolAdminLayoutController extends GetxController {
   void selectMenu(int index) {
     if (index >= 0 && index < menuItems.length) {
       selectedIndex.value = index;
+      if (index == 0) {
+        DashboardController.refreshIfRegistered();
+      }
     }
   }
 

@@ -18,16 +18,6 @@ const profileSchema = z.object({
 });
 
 // GET: Logged-in user's authentication details
-// router.get('/me', verifyFirebaseToken, (req, res) => {
-//     const authenticatedReq = req as AuthenticatedRequest;
-
-//     res.status(200).json({
-//         success: true,
-//         message: 'Authentication successful',
-//         user: authenticatedReq.user,
-//     });
-// });
-
 router.get('/me', verifyFirebaseToken, (req, res) => {
     const authenticatedReq = req as AuthenticatedRequest;
 
@@ -52,7 +42,7 @@ router.get('/profile', verifyFirebaseToken, async (req, res) => {
         const uid = authenticatedReq.user!.uid;
         const role = authenticatedReq.user!.role;
 
-        if (!['super_admin', 'school_admin'].includes(role || '')) {
+        if (!['super_admin', 'school_admin', 'teacher', 'student', 'parent'].includes(role || '')) {
             res.status(403).json({
                 success: false,
                 message: 'Profile access denied',
@@ -98,7 +88,7 @@ router.put('/profile', verifyFirebaseToken, async (req, res) => {
         const uid = authenticatedReq.user!.uid;
         const role = authenticatedReq.user!.role;
 
-        if (!['super_admin', 'school_admin'].includes(role || '')) {
+        if (!['super_admin', 'school_admin', 'teacher', 'student', 'parent'].includes(role || '')) {
             res.status(403).json({
                 success: false,
                 message: 'Profile update denied',
@@ -155,7 +145,7 @@ router.put('/profile', verifyFirebaseToken, async (req, res) => {
             { merge: true }
         );
 
-        // Keep School Admin details synchronized with the school record.
+        // Keep School Admin / Teacher profile details synchronized.
         if (role === 'school_admin' && existingProfile?.schoolId) {
             await db
                 .collection('schools')
@@ -163,6 +153,36 @@ router.put('/profile', verifyFirebaseToken, async (req, res) => {
                 .update({
                     adminName: name,
                     adminPhone: phone,
+                    updatedAt: FieldValue.serverTimestamp(),
+                });
+        } else if (
+            role === 'teacher' &&
+            existingProfile?.schoolId &&
+            existingProfile?.staffId
+        ) {
+            await db
+                .collection('schools')
+                .doc(existingProfile.schoolId)
+                .collection('staff')
+                .doc(existingProfile.staffId)
+                .update({
+                    name,
+                    phone,
+                    updatedAt: FieldValue.serverTimestamp(),
+                });
+        } else if (
+            role === 'student' &&
+            existingProfile?.schoolId &&
+            existingProfile?.studentId
+        ) {
+            await db
+                .collection('schools')
+                .doc(existingProfile.schoolId)
+                .collection('students')
+                .doc(existingProfile.studentId)
+                .update({
+                    name,
+                    phone,
                     updatedAt: FieldValue.serverTimestamp(),
                 });
         }

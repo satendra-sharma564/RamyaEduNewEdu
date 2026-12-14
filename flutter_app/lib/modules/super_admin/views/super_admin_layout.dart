@@ -3,10 +3,15 @@ import 'package:get/get.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../controllers/super_admin_layout_controller.dart';
+import 'licenses_page.dart';
+import 'payments_page.dart';
+import 'platform_settings_page.dart';
+import 'reports_analytics_page.dart';
 import 'schools/schools_page.dart';
+import 'subscriptions_page.dart';
 import 'super_admin_dashboard_home.dart';
-import 'super_admin_menu_pages.dart';
 import 'super_admin_profile_page.dart';
+import 'support_tickets_page.dart';
 import 'widgets/super_admin_header.dart';
 import 'widgets/super_admin_sidebar.dart';
 
@@ -53,22 +58,18 @@ class SuperAdminLayout extends StatelessWidget {
                   Expanded(
                     child: Obx(() {
                       final selectedIndex = controller.selectedIndex.value;
-
-                      if (selectedIndex == 0) {
-                        return const SuperAdminDashboardHome();
-                      }
-
-                      if (selectedIndex == 1) {
-                        return const SchoolsPage();
-                      }
-
-                      if (selectedIndex == 8) {
-                        return const SuperAdminProfilePage();
-                      }
-
-                      return SuperAdminMenuPage.fromIndex(
-                        selectedIndex,
-                      );
+                      return switch (selectedIndex) {
+                        0 => const SuperAdminDashboardHome(),
+                        1 => const SchoolsPage(),
+                        2 => const SubscriptionsPage(),
+                        3 => const LicensesPage(),
+                        4 => const PaymentsPage(),
+                        5 => const ReportsAnalyticsPage(),
+                        6 => const SupportTicketsPage(),
+                        7 => const PlatformSettingsPage(),
+                        8 => const SuperAdminProfilePage(),
+                        _ => const SuperAdminDashboardHome(),
+                      };
                     }),
                   ),
                 ],

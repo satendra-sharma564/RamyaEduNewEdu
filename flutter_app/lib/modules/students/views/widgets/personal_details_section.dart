@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../../controllers/add_student_controller.dart';
-import 'student_form_section.dart';
-import 'student_form_field.dart';
 import 'student_dropdown.dart';
+import 'student_form_field.dart';
+import 'student_form_section.dart';
 
 class PersonalDetailsSection extends StatelessWidget {
   final AddStudentController controller;
@@ -20,9 +21,11 @@ class PersonalDetailsSection extends StatelessWidget {
       icon: Icons.person_outline,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final width = constraints.maxWidth >= 600
-              ? (constraints.maxWidth - 16) / 2
-              : constraints.maxWidth;
+          final width = constraints.maxWidth >= 820
+              ? (constraints.maxWidth - 32) / 3
+              : constraints.maxWidth >= 560
+                  ? (constraints.maxWidth - 16) / 2
+                  : constraints.maxWidth;
 
           return Wrap(
             spacing: 16,
@@ -31,7 +34,7 @@ class PersonalDetailsSection extends StatelessWidget {
               SizedBox(
                 width: width,
                 child: StudentFormField(
-                  label: 'Student Name',
+                  label: 'Student Name *',
                   hint: 'Enter full name',
                   controller: controller.name,
                   icon: Icons.person_outline,
@@ -43,7 +46,7 @@ class PersonalDetailsSection extends StatelessWidget {
               SizedBox(
                 width: width,
                 child: StudentFormField(
-                  label: 'Date of Birth',
+                  label: 'Date of Birth *',
                   hint: 'Select date of birth',
                   controller: controller.dob,
                   icon: Icons.calendar_today_outlined,
@@ -55,8 +58,9 @@ class PersonalDetailsSection extends StatelessWidget {
               SizedBox(
                 width: width,
                 child: StudentDropdown(
-                  label: 'Gender',
+                  label: 'Gender *',
                   hint: 'Select gender',
+                  icon: Icons.wc_outlined,
                   value: controller.gender.value.isEmpty
                       ? null
                       : controller.gender.value,

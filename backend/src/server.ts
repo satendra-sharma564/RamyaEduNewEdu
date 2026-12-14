@@ -11,6 +11,14 @@ import { db } from './config/firebase.js';
 import authRoutes from './routes/auth.routes.js';
 import superAdminRoutes from './routes/super-admin.routes.js';
 import schoolsRoutes from './routes/schools.routes.js';
+import studentsRoutes from './routes/students.routes.js';
+import dashboardSettingsRoutes from './routes/dashboard-and-settings.routes.js';
+import academicsRoutes from './routes/academics.routes.js';
+import operationsRoutes from './routes/operations.routes.js';
+import campusRoutes from './routes/campus.routes.js';
+import teacherRoutes from './routes/teacher.routes.js';
+import studentPortalRoutes from './routes/student-portal.routes.js';
+import parentPortalRoutes from './routes/parent-portal.routes.js';
 
 import googleDriveRoutes from './routes/google-drive.routes.js';
 import googleDriveUploadRoutes from './routes/google-drive-upload.routes.js';
@@ -54,6 +62,18 @@ app.use('/api/super-admin', superAdminRoutes);
 
 // Schools
 app.use('/api/schools', schoolsRoutes);
+
+// Students
+app.use('/api/students', studentsRoutes);
+
+// School Admin ERP Modules
+app.use('/api/school-admin', dashboardSettingsRoutes);
+app.use('/api/academics', academicsRoutes);
+app.use('/api/operations', operationsRoutes);
+app.use('/api/campus', campusRoutes);
+app.use('/api/teacher', teacherRoutes);
+app.use('/api/student-portal', studentPortalRoutes);
+app.use('/api/parent-portal', parentPortalRoutes);
 
 // Google Drive
 app.use('/api/google-drive', googleDriveRoutes);

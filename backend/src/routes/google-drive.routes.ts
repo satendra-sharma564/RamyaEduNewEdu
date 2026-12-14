@@ -23,8 +23,10 @@ import {
 
 const router = Router();
 
-const FRONTEND_URL =
-    process.env.FRONTEND_URL || 'http://localhost:5173';
+const FRONTEND_URL = (process.env.FRONTEND_URL || 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .find(Boolean) || 'http://localhost:5173';
 
 const STATE_EXPIRY_MINUTES = 10;
 
@@ -80,7 +82,7 @@ const redirectToFrontend = (
     status: 'connected' | 'error',
     message?: string
 ) => {
-    const url = new URL('/school-admin/settings', FRONTEND_URL);
+    const url = new URL('/', FRONTEND_URL);
 
     url.searchParams.set('googleDrive', status);
 

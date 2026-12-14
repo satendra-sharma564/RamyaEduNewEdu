@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
+import '../../../controllers/schools/schools_controller.dart';
 import '../../../models/schools/school_model.dart';
 
 class SchoolDetailsDialog extends StatelessWidget {
@@ -119,13 +121,41 @@ class SchoolDetailsDialog extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: OutlinedButton.icon(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                    label: const Text('Close'),
-                  ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (Get.isRegistered<SchoolsController>()) ...[
+                      ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              isActive ? Colors.orange : Colors.green,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () async {
+                          final ok = await Get.find<SchoolsController>()
+                              .toggleSchoolStatus(school);
+                          if (ok && context.mounted) {
+                            Navigator.of(context).pop();
+                          }
+                        },
+                        icon: Icon(
+                          isActive
+                              ? Icons.pause_circle_outline
+                              : Icons.check_circle_outline,
+                          size: 18,
+                        ),
+                        label: Text(
+                          isActive ? 'Suspend School' : 'Activate School',
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close_rounded),
+                      label: const Text('Close'),
+                    ),
+                  ],
                 ),
               ),
             ],

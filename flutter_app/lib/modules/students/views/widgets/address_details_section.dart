@@ -30,7 +30,7 @@ class AddressDetailsSection extends StatelessWidget {
               SizedBox(
                 width: constraints.maxWidth,
                 child: StudentFormField(
-                  label: 'Full Address',
+                  label: 'Full Address *',
                   hint: 'House number, street, area',
                   controller: controller.address,
                   icon: Icons.home_outlined,
@@ -42,7 +42,7 @@ class AddressDetailsSection extends StatelessWidget {
               SizedBox(
                 width: width,
                 child: StudentFormField(
-                  label: 'City',
+                  label: 'City *',
                   hint: 'Enter city',
                   controller: controller.city,
                   icon: Icons.location_city_outlined,
@@ -54,7 +54,7 @@ class AddressDetailsSection extends StatelessWidget {
               SizedBox(
                 width: width,
                 child: StudentFormField(
-                  label: 'PIN Code',
+                  label: 'PIN Code *',
                   hint: 'Enter 6 digit PIN code',
                   controller: controller.pinCode,
                   icon: Icons.pin_outlined,

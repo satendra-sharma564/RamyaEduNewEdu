@@ -114,6 +114,38 @@ class StudentHome extends StatelessWidget {
           const SizedBox(height: 26),
           const StudentSummaryCards(),
           const SizedBox(height: 22),
+          Obx(() {
+            if (controller.errorMessage.value.isNotEmpty) {
+              return Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: 16),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.red.withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.red.withOpacity(0.3)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.error_outline, color: Colors.red),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        controller.errorMessage.value,
+                        style: const TextStyle(color: Colors.red, fontSize: 13),
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: controller.fetchStudents,
+                      icon: const Icon(Icons.refresh, size: 18),
+                      label: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              );
+            }
+            return const SizedBox.shrink();
+          }),
           Obx(
             () => StudentFilters(
               onSearch: controller.search,
@@ -122,11 +154,19 @@ class StudentHome extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 22),
-          Obx(
-            () => StudentDataTable(
+          Obx(() {
+            if (controller.isLoading.value && controller.students.isEmpty) {
+              return const Card(
+                child: Padding(
+                  padding: EdgeInsets.all(40),
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              );
+            }
+            return StudentDataTable(
               students: controller.filteredStudents,
-            ),
-          ),
+            );
+          }),
         ],
       ),
     );

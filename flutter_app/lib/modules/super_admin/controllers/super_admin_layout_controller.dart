@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 
+import 'package:ramyaedu_app/modules/super_admin/controllers/super_admin_dashboard_controller.dart';
+
 class SuperAdminLayoutController extends GetxController {
   final selectedIndex = 0.obs;
 
@@ -16,7 +18,12 @@ class SuperAdminLayoutController extends GetxController {
   ];
 
   void selectMenu(int index) {
-    selectedIndex.value = index;
+    if (index >= 0 && index < menuItems.length) {
+      selectedIndex.value = index;
+      if (index == 0) {
+        SuperAdminDashboardController.refreshIfRegistered();
+      }
+    }
   }
 
   String get selectedTitle {

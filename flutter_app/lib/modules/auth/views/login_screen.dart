@@ -157,6 +157,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (isDesktop)
                       Expanded(
@@ -179,6 +180,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildBrandPanel() {
     return Container(
+      alignment: Alignment.centerLeft,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -191,7 +193,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(45),
+        padding: const EdgeInsets.symmetric(horizontal: 38, vertical: 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,13 +203,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 Icon(
                   Icons.school_rounded,
                   color: accentYellow,
-                  size: 58,
+                  size: 46,
                 ),
                 SizedBox(width: 12),
                 Text(
                   'Ramya',
                   style: TextStyle(
-                    fontSize: 42,
+                    fontSize: 34,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                   ),
@@ -215,48 +217,48 @@ class _LoginScreenState extends State<LoginScreen> {
                 Text(
                   'Edu',
                   style: TextStyle(
-                    fontSize: 42,
+                    fontSize: 34,
                     fontWeight: FontWeight.bold,
                     color: accentYellow,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             const Padding(
-              padding: EdgeInsets.only(left: 72),
+              padding: EdgeInsets.only(left: 58),
               child: Text(
                 'SCHOOL ERP',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 19,
+                  fontSize: 15,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 3,
                 ),
               ),
             ),
-            const SizedBox(height: 55),
+            const SizedBox(height: 22),
             const Text(
               'Smart School Management\nfor a Brighter Future',
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 30,
-                height: 1.4,
+                fontSize: 25,
+                height: 1.3,
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: 35),
+            const SizedBox(height: 18),
             _feature(Icons.groups_rounded, 'Student Management'),
             _feature(Icons.person_outline, 'Teacher Management'),
             _feature(Icons.analytics_outlined, 'Academic Reports'),
             _feature(Icons.calendar_month, 'Attendance Tracking'),
             _feature(Icons.description_outlined, 'School Documents'),
-            const SizedBox(height: 30),
+            const SizedBox(height: 12),
             const Text(
               'Educate  •  Empower  •  Excel',
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 18,
+                fontSize: 16,
                 fontStyle: FontStyle.italic,
                 fontWeight: FontWeight.w500,
               ),
@@ -269,13 +271,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _feature(IconData icon, String title) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
           CircleAvatar(
-            radius: 22,
+            radius: 19,
             backgroundColor: Colors.white.withOpacity(0.18),
-            child: Icon(icon, color: Colors.white, size: 23),
+            child: Icon(icon, color: Colors.white, size: 20),
           ),
           const SizedBox(width: 16),
           Text(
