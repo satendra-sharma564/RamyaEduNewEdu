@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../core/network/dio_client.dart';
 import '../controllers/auth_controller.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -19,6 +20,20 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _obscurePassword = true;
   bool _rememberMe = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _warmUpBackend();
+  }
+
+  Future<void> _warmUpBackend() async {
+    try {
+      await DioClient.instance.get('/api/health');
+    } catch (_) {
+      // Best-effort warmup so Render free-tier cold start begins early.
+    }
+  }
 
   static const Color primaryBlue = Color(0xFF0755C9);
   static const Color darkBlue = Color(0xFF082D69);

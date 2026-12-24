@@ -35,9 +35,25 @@ class AuthRepository {
           ? e.response?.data['message']?.toString()
           : null;
 
-      throw Exception(
-        message ?? 'Unable to verify user with backend.',
-      );
+      if (message != null && message.isNotEmpty) {
+        throw Exception(message);
+      }
+
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout) {
+        throw Exception(
+          'Backend server is waking up (timeout). Please wait a few seconds and tap Retry.',
+        );
+      }
+
+      if (e.type == DioExceptionType.connectionError) {
+        throw Exception(
+          'Cannot connect to backend server (${DioClient.resolvedBaseUrl}). Please check your internet and tap Retry.',
+        );
+      }
+
+      throw Exception('Unable to verify user with backend.');
     }
   }
 }
