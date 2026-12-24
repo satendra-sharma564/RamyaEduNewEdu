@@ -26,6 +26,7 @@ import googleDriveUploadRoutes from './routes/google-drive-upload.routes.js';
 import googleDriveAssetsRoutes from './routes/google-drive-assets.routes.js';
 import googleDriveDocumentsRoutes from './routes/google-drive-documents.routes.js';
 const app = express();
+app.set('trust proxy', 1);
 
 const PORT = Number(process.env.PORT) || 5000;
 

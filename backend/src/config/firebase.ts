@@ -3,6 +3,7 @@ import 'dotenv/config';
 
 import {
     applicationDefault,
+    cert,
     getApps,
     initializeApp,
 } from 'firebase-admin/app';
@@ -16,15 +17,23 @@ if (!projectId) {
     throw new Error('FIREBASE_PROJECT_ID is missing in .env');
 }
 
-if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-    throw new Error('GOOGLE_APPLICATION_CREDENTIALS is missing in .env');
+const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();
+
+if (!serviceAccountJson && !process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+    throw new Error(
+        'Either FIREBASE_SERVICE_ACCOUNT_JSON or GOOGLE_APPLICATION_CREDENTIALS is missing in .env'
+    );
 }
+
+const credential = serviceAccountJson
+    ? cert(JSON.parse(serviceAccountJson))
+    : applicationDefault();
 
 const firebaseApp =
     getApps().length > 0
         ? getApps()[0]!
         : initializeApp({
-            credential: applicationDefault(),
+            credential,
             projectId,
         });
 
