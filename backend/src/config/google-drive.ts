@@ -2,9 +2,14 @@
 import { google } from 'googleapis';
 import 'dotenv/config';
 
-const clientId = process.env.GOOGLE_CLIENT_ID;
-const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-const redirectUri = process.env.GOOGLE_REDIRECT_URI;
+export function cleanEnvValue(raw: string | undefined): string {
+    if (!raw) return '';
+    return raw.trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+}
+
+const clientId = cleanEnvValue(process.env.GOOGLE_CLIENT_ID);
+const clientSecret = cleanEnvValue(process.env.GOOGLE_CLIENT_SECRET);
+const redirectUri = cleanEnvValue(process.env.GOOGLE_REDIRECT_URI);
 
 if (!clientId || !clientSecret || !redirectUri) {
     throw new Error(
@@ -12,11 +17,15 @@ if (!clientId || !clientSecret || !redirectUri) {
     );
 }
 
-export const googleOAuthClient = new google.auth.OAuth2(
-    clientId,
-    clientSecret,
-    redirectUri
-);
+export function createGoogleOAuthClient() {
+    return new google.auth.OAuth2(
+        cleanEnvValue(process.env.GOOGLE_CLIENT_ID) || clientId,
+        cleanEnvValue(process.env.GOOGLE_CLIENT_SECRET) || clientSecret,
+        cleanEnvValue(process.env.GOOGLE_REDIRECT_URI) || redirectUri
+    );
+}
+
+export const googleOAuthClient = createGoogleOAuthClient();
 
 export const GOOGLE_DRIVE_SCOPES = [
     'openid',

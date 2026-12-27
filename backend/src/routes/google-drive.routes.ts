@@ -13,6 +13,7 @@ import {
 } from '../middleware/auth.middleware.js';
 
 import {
+    createGoogleOAuthClient,
     googleOAuthClient,
     GOOGLE_DRIVE_SCOPES,
 } from '../config/google-drive.js';
@@ -30,13 +31,7 @@ const FRONTEND_URL = (process.env.FRONTEND_URL || 'http://localhost:5173')
 
 const STATE_EXPIRY_MINUTES = 10;
 
-const getOAuthClient = () => {
-    return new google.auth.OAuth2(
-        process.env.GOOGLE_CLIENT_ID,
-        process.env.GOOGLE_CLIENT_SECRET,
-        process.env.GOOGLE_REDIRECT_URI
-    );
-};
+const getOAuthClient = () => createGoogleOAuthClient();
 
 // Verify School Admin ownership
 const getVerifiedSchoolId = async (
