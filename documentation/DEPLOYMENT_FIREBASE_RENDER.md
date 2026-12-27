@@ -13,7 +13,7 @@ Set these on Render / Railway Dashboard (never commit secrets to Git):
 - `FIREBASE_SERVICE_ACCOUNT_JSON` = Paste the full single-line JSON of your Firebase Admin service account (or upload secret file and set `GOOGLE_APPLICATION_CREDENTIALS`)
 - `GOOGLE_CLIENT_ID` = Google Cloud OAuth 2.0 Client ID
 - `GOOGLE_CLIENT_SECRET` = Google Cloud OAuth 2.0 Client Secret
-- `GOOGLE_REDIRECT_URI=https://<your-backend-domain>/api/google-drive/callback`
+- `GOOGLE_REDIRECT_URI=https://<your-backend-domain>/api/google-drive/oauth/callback`
 - `GOOGLE_TOKEN_ENCRYPTION_KEY` = 64-character hex secret key (`32` bytes)
 
 After deploy, verify health:
@@ -28,7 +28,7 @@ https://<your-backend-domain>/api/health
 1. **Firebase Console -> Authentication -> Settings -> Authorized domains:**
    - Ensure `ramyaedu-f96fa.web.app`, `ramyaedu-f96fa.firebaseapp.com`, and any custom domain are listed.
 2. **Google Cloud Console -> APIs & Services -> Credentials:**
-   - Add `https://<your-backend-domain>/api/google-drive/callback` under **Authorized redirect URIs**.
+   - Add `https://<your-backend-domain>/api/google-drive/oauth/callback` under **Authorized redirect URIs**.
    - Publish OAuth consent screen to **Production** for live school accounts.
 
 ---

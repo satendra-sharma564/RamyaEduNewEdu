@@ -10,6 +10,7 @@ import '../../modules/examinations/views/examinations_page.dart';
 import '../../modules/fees/views/fees_page.dart';
 import '../../modules/library/views/library_page.dart';
 import '../../modules/notices/views/notices_page.dart';
+import '../../modules/school_admin/controllers/google_drive_controller.dart';
 import '../../modules/school_admin/views/google_drive_page.dart';
 import '../../modules/school_admin/views/school_branding_page.dart';
 import '../../modules/school_admin/views/school_documents_page.dart';
@@ -32,6 +33,49 @@ class SchoolAdminLayout extends StatefulWidget {
 
 class _SchoolAdminLayoutState extends State<SchoolAdminLayout> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  static bool _handledDriveCallback = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _handleDriveOAuthReturnIfAny();
+  }
+
+  void _handleDriveOAuthReturnIfAny() {
+    if (_handledDriveCallback) return;
+    final driveParam = Uri.base.queryParameters['googleDrive'];
+    if (driveParam == null || driveParam.isEmpty) return;
+    _handledDriveCallback = true;
+
+    final message = Uri.base.queryParameters['message'];
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final layoutCtrl = Get.isRegistered<SchoolAdminLayoutController>()
+          ? Get.find<SchoolAdminLayoutController>()
+          : Get.put(SchoolAdminLayoutController());
+      layoutCtrl.selectMenu(14);
+      if (Get.isRegistered<GoogleDriveController>()) {
+        Get.find<GoogleDriveController>().refreshAll();
+      }
+      if (driveParam == 'connected') {
+        Get.snackbar(
+          'Google Drive Connected',
+          'Your school Google Drive account is now linked.',
+          backgroundColor: Colors.green.shade600,
+          colorText: Colors.white,
+        );
+      } else {
+        Get.snackbar(
+          'Google Drive Connection Failed',
+          (message != null && message.isNotEmpty)
+              ? message
+              : 'Unable to complete Google Drive authorization.',
+          backgroundColor: Colors.red.shade600,
+          colorText: Colors.white,
+        );
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

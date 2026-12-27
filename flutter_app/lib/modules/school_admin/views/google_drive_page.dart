@@ -1,66 +1,47 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import 'package:ramyaedu_app/core/theme/app_theme.dart';
 import '../controllers/google_drive_controller.dart';
 
-class GoogleDrivePage extends StatelessWidget {
+class GoogleDrivePage extends StatefulWidget {
   const GoogleDrivePage({super.key});
+
+  @override
+  State<GoogleDrivePage> createState() => _GoogleDrivePageState();
+}
+
+class _GoogleDrivePageState extends State<GoogleDrivePage> {
+  AppLifecycleListener? _lifecycleListener;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () {
+        if (Get.isRegistered<GoogleDriveController>()) {
+          Get.find<GoogleDriveController>().fetchStatus();
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener?.dispose();
+    super.dispose();
+  }
 
   Future<void> _startConnect(
     BuildContext context,
     GoogleDriveController controller,
   ) async {
-    final url = await controller.generateConnectUrl();
-    if (url == null || !context.mounted) return;
-
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Connect School Google Drive'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Open this secure Google authorization link in your browser to grant Drive access, then click Refresh Status:',
-              style: TextStyle(fontSize: 13),
-            ),
-            const SizedBox(height: 12),
-            SelectableText(
-              url,
-              style: const TextStyle(
-                fontSize: 12,
-                color: AppTheme.primary,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton.icon(
-            onPressed: () {
-              Clipboard.setData(ClipboardData(text: url));
-              Get.snackbar(
-                'Copied',
-                'Google authorization link copied to clipboard.',
-                snackPosition: SnackPosition.BOTTOM,
-              );
-            },
-            icon: const Icon(Icons.copy, size: 16),
-            label: const Text('Copy Link'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.pop(dialogContext);
-              controller.fetchStatus();
-            },
-            child: const Text('Refresh Status'),
-          ),
-        ],
-      ),
-    );
+    final launched = await controller.connectDirectly();
+    if (!launched && context.mounted && controller.errorMessage.value.isNotEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(controller.errorMessage.value)),
+      );
+    }
   }
 
   Future<void> _confirmDisconnect(
@@ -219,9 +200,24 @@ class GoogleDrivePage extends StatelessWidget {
                         children: [
                           if (!connected)
                             ElevatedButton.icon(
-                              onPressed: () => _startConnect(context, controller),
-                              icon: const Icon(Icons.link),
-                              label: const Text('Connect Google Drive'),
+                              onPressed: controller.isConnecting.value
+                                  ? null
+                                  : () => _startConnect(context, controller),
+                              icon: controller.isConnecting.value
+                                  ? const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const Icon(Icons.link),
+                              label: Text(
+                                controller.isConnecting.value
+                                    ? 'Connecting...'
+                                    : 'Connect Google Drive',
+                              ),
                             ),
                           if (connected)
                             OutlinedButton.icon(

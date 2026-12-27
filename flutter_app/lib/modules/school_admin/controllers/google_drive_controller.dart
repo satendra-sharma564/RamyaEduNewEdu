@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:public_file_saver/public_file_saver.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'package:ramyaedu_app/modules/dashboard/controllers/dashboard_controller.dart';
 import '../models/google_drive_models.dart';
@@ -24,9 +28,11 @@ class GoogleDriveController extends GetxController {
   final RxBool isLoadingStatus = false.obs;
   final RxBool isLoadingDocs = false.obs;
   final RxBool isUploadingDoc = false.obs;
+  final RxBool isConnecting = false.obs;
   final RxBool isDisconnecting = false.obs;
   final RxString errorMessage = ''.obs;
   final RxString pendingOAuthUrl = ''.obs;
+  Timer? _connectPollTimer;
 
   @override
   void onInit() {
@@ -55,6 +61,12 @@ class GoogleDriveController extends GetxController {
     }
   }
 
+  @override
+  void onClose() {
+    _connectPollTimer?.cancel();
+    super.onClose();
+  }
+
   Future<String?> generateConnectUrl() async {
     try {
       errorMessage.value = '';
@@ -65,6 +77,75 @@ class GoogleDriveController extends GetxController {
       errorMessage.value = _clean(e);
       return null;
     }
+  }
+
+  Future<bool> connectDirectly({
+    Future<bool> Function(Uri uri)? launcherOverride,
+  }) async {
+    if (isConnecting.value) return false;
+    try {
+      isConnecting.value = true;
+      errorMessage.value = '';
+
+      final url = await repository.getConnectUrl();
+      pendingOAuthUrl.value = url;
+
+      final uri = Uri.tryParse(url);
+      if (uri == null || !uri.hasScheme) {
+        throw Exception('Invalid Google authorization URL.');
+      }
+
+      final launched = launcherOverride != null
+          ? await launcherOverride(uri)
+          : await launchUrl(
+              uri,
+              mode: LaunchMode.externalApplication,
+              webOnlyWindowName: kIsWeb ? '_self' : '_blank',
+            );
+
+      if (!launched) {
+        throw Exception('Unable to open Google authorization page.');
+      }
+
+      if (!kIsWeb) {
+        _startConnectPolling();
+      }
+      return true;
+    } catch (e) {
+      errorMessage.value = _clean(e);
+      return false;
+    } finally {
+      isConnecting.value = false;
+    }
+  }
+
+  void _startConnectPolling() {
+    _connectPollTimer?.cancel();
+    var ticks = 0;
+    _connectPollTimer = Timer.periodic(const Duration(seconds: 3), (timer) async {
+      ticks++;
+      if (ticks > 30) {
+        timer.cancel();
+        return;
+      }
+      try {
+        final status = await repository.getStatus();
+        driveStatus.value = status;
+        if (status.connected) {
+          timer.cancel();
+          pendingOAuthUrl.value = '';
+          Get.snackbar(
+            'Google Drive',
+            'Google Drive connected successfully.',
+            snackPosition: SnackPosition.BOTTOM,
+          );
+          await fetchDocuments();
+          DashboardController.refreshIfRegistered();
+        }
+      } catch (_) {
+        // Ignore transient errors while waiting for user consent.
+      }
+    });
   }
 
   Future<void> disconnectDrive() async {

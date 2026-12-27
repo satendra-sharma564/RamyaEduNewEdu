@@ -37,6 +37,7 @@ import 'package:ramyaedu_app/modules/parent_panel/views/parent_results_page.dart
 import 'package:ramyaedu_app/modules/school_admin/controllers/google_drive_controller.dart';
 import 'package:ramyaedu_app/modules/school_admin/models/google_drive_models.dart';
 import 'package:ramyaedu_app/modules/school_admin/models/school_branding_model.dart';
+import 'package:ramyaedu_app/modules/school_admin/services/google_drive_repository.dart';
 import 'package:ramyaedu_app/modules/school_admin/views/google_drive_page.dart';
 import 'package:ramyaedu_app/modules/school_admin/views/school_documents_page.dart';
 import 'package:ramyaedu_app/modules/settings/controllers/school_settings_controller.dart';
@@ -917,4 +918,29 @@ void main() {
     expect(model.availableBookCopies, 390);
     expect(model.pendingFeeBalance, 42000.0);
   });
+
+  test('GoogleDriveController.connectDirectly launches Google OAuth URL directly',
+      () async {
+    final repo = _FakeDriveRepo();
+    final ctrl = GoogleDriveController(repository: repo, autoLoad: false);
+    Uri? launchedUri;
+    final ok = await ctrl.connectDirectly(
+      launcherOverride: (uri) async {
+        launchedUri = uri;
+        return true;
+      },
+    );
+    ctrl.onClose();
+    expect(ok, isTrue);
+    expect(
+      launchedUri?.toString(),
+      'https://accounts.google.com/o/oauth2/v2/auth?state=abc',
+    );
+  });
+}
+
+class _FakeDriveRepo extends GoogleDriveRepository {
+  @override
+  Future<String> getConnectUrl() async =>
+      'https://accounts.google.com/o/oauth2/v2/auth?state=abc';
 }
