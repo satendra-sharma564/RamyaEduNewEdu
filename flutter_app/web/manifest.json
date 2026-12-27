@@ -1,11 +1,11 @@
 {
-    "name": "ramyaedu_app",
-    "short_name": "ramyaedu_app",
+    "name": "RamyaEdu School ERP",
+    "short_name": "RamyaEdu",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#172B4D",
+    "theme_color": "#172B4D",
+    "description": "RamyaEdu School Management System",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
