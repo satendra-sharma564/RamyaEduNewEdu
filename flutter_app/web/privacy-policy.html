@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — RamyaEdu School ERP</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 32px 16px;
+      background: #f4f7fb;
+      color: #172b4d;
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e5eaf1;
+      border-radius: 14px;
+      padding: 36px 32px;
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 28px;
+      color: #172b4d;
+    }
+    h2 {
+      margin-top: 28px;
+      font-size: 19px;
+      color: #172b4d;
+      border-bottom: 1px solid #e5eaf1;
+      padding-bottom: 6px;
+    }
+    p, li {
+      font-size: 15px;
+      color: #334155;
+    }
+    .meta {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 24px;
+    }
+    a {
+      color: #2563eb;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Privacy Policy — RamyaEdu School ERP</h1>
+    <p class="meta">Effective Date: December 27, 2026 &bull; Application Homepage: <a href="https://ramyaedu-f96fa.web.app/">https://ramyaedu-f96fa.web.app/</a></p>
+
+    <p>
+      RamyaEdu ("we", "our", or "the Platform") provides School Enterprise Resource Planning (ERP) software for authorized educational institutions, school administrators, teachers, students, parents, and non-teaching staff. This Privacy Policy explains how RamyaEdu collects, uses, stores, and protects information when you use our web and mobile applications.
+    </p>
+
+    <h2>1. Information We Collect</h2>
+    <ul>
+      <li><strong>Account &amp; Authentication Information:</strong> Name, email address, phone number, role (Super Admin, School Admin, Teacher, Student, Parent, or Non-Teaching Staff), and school identifier managed through Firebase Authentication.</li>
+      <li><strong>School Academic &amp; Operational Records:</strong> Student enrollment profiles, class schedules, attendance records, fee invoices and payment receipts, examination marks, library circulation logs, transport route details, and school notices created by authorized school staff.</li>
+      <li><strong>School Files &amp; Branding Assets:</strong> School logos, banners, official school documents, and optional student documents (such as photos or birth certificates) uploaded by authorized School Administrators.</li>
+    </ul>
+
+    <h2>2. Google Drive API &amp; Google User Data Usage</h2>
+    <p>
+      School Administrators may optionally connect their school's Google account using Google OAuth 2.0 to store school documents and assets directly inside the school's own Google Drive.
+    </p>
+    <ul>
+      <li><strong>Minimum Scope Requested:</strong> RamyaEdu requests <code>openid</code>, <code>email</code>, <code>profile</code>, and the limited <code>https://www.googleapis.com/auth/drive.file</code> scope. We only access folders and files explicitly created or uploaded by RamyaEdu inside the school's Google Drive (such as the dedicated <em>RamyaEdu</em> school folder), and we do not read, scan, or modify unrelated personal Google Drive files.</li>
+      <li><strong>Purpose of Access:</strong> Google user data and Drive access are used strictly to display the connected account email, create school asset folders, upload school documents/branding/student files requested by the School Administrator, and stream/download those files when authorized inside the ERP.</li>
+      <li><strong>Token Security:</strong> OAuth refresh tokens are encrypted at rest using AES-256-GCM on our backend server and are never exposed to browser or mobile clients.</li>
+      <li><strong>Limited Use &amp; No Third-Party Sharing:</strong> RamyaEdu does <strong>not</strong> sell, rent, advertise against, or transfer Google user data to third parties or use Google Workspace API data to train AI/ML models.</li>
+    </ul>
+
+    <h2>3. Data Storage, Security &amp; Tenant Isolation</h2>
+    <p>
+      Application records are stored in Google Cloud Firestore and protected by role-based access controls (RBAC) and strict per-school tenant isolation enforced on the backend API. All client-to-server traffic uses HTTPS encryption in transit.
+    </p>
+
+    <h2>4. Data Retention, Disconnection &amp; Deletion</h2>
+    <p>
+      School Administrators can disconnect Google Drive at any time from <strong>School Admin &rarr; Google Drive Integration</strong>, which immediately deletes stored OAuth tokens from our server while leaving existing files safe inside the school's Google Drive. Users may also revoke access anytime via their <a href="https://myaccount.google.com/permissions" rel="noopener noreferrer">Google Account Permissions</a> page. Requests for school or account data deletion may be sent to the contact below.
+    </p>
+
+    <h2>5. Children's Privacy</h2>
+    <p>
+      Student records are managed strictly by authorized school administrators and teachers for legitimate educational administration. Students and parents access only their own linked school records through administrator-provisioned accounts.
+    </p>
+
+    <h2>6. Contact Us</h2>
+    <p>
+      For questions about this Privacy Policy, data practices, or deletion requests, contact our support team at:
+      <br />
+      <strong>Email:</strong> <a href="mailto:satram168@gmail.com">satram168@gmail.com</a>
+      <br />
+      <strong>Website:</strong> <a href="https://ramyaedu-f96fa.web.app/">https://ramyaedu-f96fa.web.app/</a>
+    </p>
+  </main>
+</body>
+</html>
