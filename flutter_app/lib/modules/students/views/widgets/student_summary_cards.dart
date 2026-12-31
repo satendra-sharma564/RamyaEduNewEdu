@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../../core/theme/app_theme.dart';
+import 'package:ramyaedu_app/core/theme/app_theme.dart';
+import 'package:ramyaedu_app/shared/widgets/premium_ui_widgets.dart';
 import '../../controllers/student_controller.dart';
 
 class StudentSummaryCards extends StatelessWidget {
@@ -18,26 +19,29 @@ class StudentSummaryCards extends StatelessWidget {
         (
           'Total Students',
           students.length,
-          Icons.school_outlined,
-          AppTheme.accent,
+          'All enrolled records',
+          Icons.school_rounded,
+          AppTheme.indigo,
         ),
         (
           'Active Students',
           students.where((s) => s.status == 'Active').length,
-          Icons.check_circle_outline,
-          Colors.green,
+          'Currently studying',
+          Icons.check_circle_rounded,
+          AppTheme.success,
         ),
         (
           'Inactive Students',
           students.where((s) => s.status == 'Inactive').length,
-          Icons.person_off_outlined,
-          Colors.orange,
+          'Archived or on leave',
+          Icons.person_off_rounded,
+          AppTheme.warning,
         ),
       ];
 
       return LayoutBuilder(
         builder: (context, constraints) {
-          final columns = constraints.maxWidth >= 650 ? 3 : 1;
+          final columns = constraints.maxWidth >= 680 ? 3 : 1;
 
           return GridView.builder(
             shrinkWrap: true,
@@ -47,65 +51,16 @@ class StudentSummaryCards extends StatelessWidget {
               crossAxisCount: columns,
               crossAxisSpacing: 16,
               mainAxisSpacing: 14,
-              mainAxisExtent: 115,
+              mainAxisExtent: 118,
             ),
             itemBuilder: (context, index) {
               final item = items[index];
-
-              return Card(
-                elevation: 2,
-                shadowColor: item.$4.withOpacity(0.12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Container(
-                        height: 52,
-                        width: 52,
-                        decoration: BoxDecoration(
-                          color: item.$4.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(
-                          item.$3,
-                          color: item.$4,
-                          size: 27,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              item.$1,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: AppTheme.textSecondary,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            const SizedBox(height: 7),
-                            Text(
-                              item.$2.toString(),
-                              style: const TextStyle(
-                                color: AppTheme.textPrimary,
-                                fontSize: 25,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              return PremiumStatCard(
+                title: item.$1,
+                value: item.$2.toString(),
+                subtitle: item.$3,
+                icon: item.$4,
+                color: item.$5,
               );
             },
           );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../core/network/dio_client.dart';
+import '../../../core/theme/app_theme.dart';
 import '../controllers/auth_controller.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -19,7 +20,9 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
 
   bool _obscurePassword = true;
-  bool _rememberMe = false;
+  bool _rememberMe = true;
+
+  static const Color accentGold = Color(0xFFFDE047);
 
   @override
   void initState() {
@@ -34,10 +37,6 @@ class _LoginScreenState extends State<LoginScreen> {
       // Best-effort warmup so Render free-tier cold start begins early.
     }
   }
-
-  static const Color primaryBlue = Color(0xFF0755C9);
-  static const Color darkBlue = Color(0xFF082D69);
-  static const Color accentYellow = Color(0xFFFFC928);
 
   @override
   void dispose() {
@@ -60,66 +59,18 @@ class _LoginScreenState extends State<LoginScreen> {
       Get.snackbar(
         'Login Successful',
         'Welcome to RamyaEdu!',
-        backgroundColor: Colors.green.shade600,
+        backgroundColor: AppTheme.success,
         colorText: Colors.white,
       );
-
-      // Dashboard navigation will be handled
-      // through the authentication guard.
     } else {
       Get.snackbar(
         'Login Failed',
         controller.errorMessage.value,
-        backgroundColor: Colors.red.shade600,
+        backgroundColor: AppTheme.danger,
         colorText: Colors.white,
       );
     }
   }
-
-  // Future<void> _forgotPassword() async {
-  //   if (!_formKey.currentState!.validate()) {
-  //     // Validate email separately; password is not required.
-  //     final email = _emailController.text.trim();
-
-  //     if (!GetUtils.isEmail(email)) {
-  //       Get.snackbar(
-  //         'Invalid Email',
-  //         'Please enter your registered email address.',
-  //       );
-  //       return;
-  //     }
-  //   }
-
-  //   final email = _emailController.text.trim();
-
-  //   if (!GetUtils.isEmail(email)) {
-  //     Get.snackbar(
-  //       'Invalid Email',
-  //       'Please enter a valid email address.',
-  //     );
-  //     return;
-  //   }
-
-  //   final success = await controller.forgotPassword(email: email);
-
-  //   if (!mounted) return;
-
-  //   if (success) {
-  //     Get.snackbar(
-  //       'Email Sent',
-  //       'Password reset link has been sent to $email',
-  //       backgroundColor: Colors.green.shade600,
-  //       colorText: Colors.white,
-  //     );
-  //   } else {
-  //     Get.snackbar(
-  //       'Failed',
-  //       controller.errorMessage.value,
-  //       backgroundColor: Colors.red.shade600,
-  //       colorText: Colors.white,
-  //     );
-  //   }
-  // }
 
   Future<void> _forgotPassword() async {
     final email = _emailController.text.trim();
@@ -141,7 +92,7 @@ class _LoginScreenState extends State<LoginScreen> {
       success
           ? 'Password reset link sent to $email'
           : controller.errorMessage.value,
-      backgroundColor: success ? Colors.green.shade600 : Colors.red.shade600,
+      backgroundColor: success ? AppTheme.success : AppTheme.danger,
       colorText: Colors.white,
     );
   }
@@ -149,158 +100,110 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F5FC),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isDesktop = constraints.maxWidth >= 850;
-
-            return Center(
-              child: Container(
-                width: 1450,
-                margin: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.08),
-                      blurRadius: 30,
-                      offset: const Offset(0, 12),
-                    ),
-                  ],
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (isDesktop)
-                      Expanded(
-                        flex: 5,
-                        child: _buildBrandPanel(),
-                      ),
-                    Expanded(
-                      flex: 6,
-                      child: _buildLoginPanel(isDesktop),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBrandPanel() {
-    return Container(
-      alignment: Alignment.centerLeft,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF063A91),
-            Color(0xFF0876E8),
-            Color(0xFF45B6F5),
-          ],
-        ),
-      ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 38, vertical: 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Row(
-              children: [
-                Icon(
-                  Icons.school_rounded,
-                  color: accentYellow,
-                  size: 46,
-                ),
-                SizedBox(width: 12),
-                Text(
-                  'Ramya',
-                  style: TextStyle(
-                    fontSize: 34,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-                Text(
-                  'Edu',
-                  style: TextStyle(
-                    fontSize: 34,
-                    fontWeight: FontWeight.bold,
-                    color: accentYellow,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            const Padding(
-              padding: EdgeInsets.only(left: 58),
-              child: Text(
-                'SCHOOL ERP',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 3,
-                ),
-              ),
-            ),
-            const SizedBox(height: 22),
-            const Text(
-              'Smart School Management\nfor a Brighter Future',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 25,
-                height: 1.3,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 18),
-            _feature(Icons.groups_rounded, 'Student Management'),
-            _feature(Icons.person_outline, 'Teacher Management'),
-            _feature(Icons.analytics_outlined, 'Academic Reports'),
-            _feature(Icons.calendar_month, 'Attendance Tracking'),
-            _feature(Icons.description_outlined, 'School Documents'),
-            const SizedBox(height: 12),
-            const Text(
-              'Educate  •  Empower  •  Excel',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontStyle: FontStyle.italic,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _feature(IconData icon, String title) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
+      body: Stack(
         children: [
-          CircleAvatar(
-            radius: 19,
-            backgroundColor: Colors.white.withOpacity(0.18),
-            child: Icon(icon, color: Colors.white, size: 20),
+          Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFFEEF2FF),
+                  Color(0xFFF3F6FB),
+                  Color(0xFFE0F2FE),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(width: 16),
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
+          Positioned(
+            top: -120,
+            left: -90,
+            child: Container(
+              width: 340,
+              height: 340,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    AppTheme.indigo.withOpacity(0.18),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -140,
+            right: -100,
+            child: Container(
+              width: 380,
+              height: 380,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    AppTheme.sky.withOpacity(0.18),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isDesktop = constraints.maxWidth >= 920;
+
+                return Center(
+                  child: Container(
+                    constraints: BoxConstraints(
+                      maxWidth: isDesktop ? 1180 : 540,
+                      maxHeight: isDesktop ? 760 : double.infinity,
+                    ),
+                    margin: EdgeInsets.all(isDesktop ? 28 : 16),
+                    decoration: BoxDecoration(
+                      color: AppTheme.surface,
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.9),
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF0F172A).withOpacity(0.11),
+                          blurRadius: 48,
+                          spreadRadius: -6,
+                          offset: const Offset(0, 22),
+                        ),
+                      ],
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: isDesktop
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(
+                                flex: 11,
+                                child: _buildBrandPanel(),
+                              ),
+                              Expanded(
+                                flex: 10,
+                                child: _buildLoginPanel(isDesktop: true),
+                              ),
+                            ],
+                          )
+                        : SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _buildMobileBanner(),
+                                _buildLoginPanel(isDesktop: false),
+                              ],
+                            ),
+                          ),
+                  ),
+                );
+              },
             ),
           ),
         ],
@@ -308,198 +211,593 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildLoginPanel(bool isDesktop) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(
-        horizontal: isDesktop ? 55 : 28,
-        vertical: 45,
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!isDesktop) ...[
-                const Icon(
-                  Icons.school_rounded,
-                  color: primaryBlue,
-                  size: 55,
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'RamyaEdu',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color: primaryBlue,
-                  ),
-                ),
-                const SizedBox(height: 35),
-              ],
-              const Text(
-                'Welcome to RamyaEdu',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 29,
-                  fontWeight: FontWeight.bold,
-                  color: darkBlue,
-                ),
+  Widget _buildBrandPanel() {
+    return Container(
+      decoration: const BoxDecoration(gradient: AppTheme.auroraGradient),
+      child: Stack(
+        children: [
+          Positioned(
+            top: -60,
+            right: -60,
+            child: Container(
+              width: 240,
+              height: 240,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withOpacity(0.06),
               ),
-              const SizedBox(height: 10),
-              Text(
-                'Sign in to your School ERP Account',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.blueGrey.shade500,
-                ),
+            ),
+          ),
+          Positioned(
+            bottom: -80,
+            left: -50,
+            child: Container(
+              width: 260,
+              height: 260,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppTheme.sky.withOpacity(0.16),
               ),
-              const SizedBox(height: 42),
-              _buildLabel('Email Address'),
-              const SizedBox(height: 9),
-              TextFormField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: _inputDecoration(
-                  hint: 'Enter your email address',
-                  icon: Icons.email_outlined,
-                ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Email address is required';
-                  }
-
-                  if (!GetUtils.isEmail(value.trim())) {
-                    return 'Enter a valid email address';
-                  }
-
-                  return null;
-                },
-              ),
-              const SizedBox(height: 24),
-              _buildLabel('Password'),
-              const SizedBox(height: 9),
-              TextFormField(
-                controller: _passwordController,
-                obscureText: _obscurePassword,
-                decoration: _inputDecoration(
-                  hint: 'Enter your password',
-                  icon: Icons.lock_outline,
-                ).copyWith(
-                  suffixIcon: IconButton(
-                    onPressed: () {
-                      setState(() {
-                        _obscurePassword = !_obscurePassword;
-                      });
-                    },
-                    icon: Icon(
-                      _obscurePassword
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                      color: Colors.blueGrey,
-                    ),
-                  ),
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Password is required';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 15),
-              Row(
-                children: [
-                  Checkbox(
-                    value: _rememberMe,
-                    activeColor: primaryBlue,
-                    onChanged: (value) {
-                      setState(() {
-                        _rememberMe = value ?? false;
-                      });
-                    },
-                  ),
-                  const Text('Remember Me'),
-                  const Spacer(),
-                  // TextButton(
-                  //   onPressed: () {
-                  //     Get.snackbar(
-                  //       'Forgot Password',
-                  //       'Please contact your school administrator.',
-                  //     );
-                  //   },
-                  //   child: const Text('Forgot Password?'),
-                  // ),
-                  TextButton(
-                    onPressed:
-                        controller.isLoading.value ? null : _forgotPassword,
-                    child: const Text('Forgot Password?'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 22),
-              Obx(
-                () => SizedBox(
-                  height: 55,
-                  child: ElevatedButton(
-                    onPressed: controller.isLoading.value ? null : _login,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryBlue,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 36),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF6366F1), Color(0xFF38BDF8)],
+                        ),
+                        borderRadius: BorderRadius.circular(15),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppTheme.sky.withOpacity(0.45),
+                            blurRadius: 16,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
                       ),
-                      elevation: 3,
+                      child: const Icon(
+                        Icons.school_rounded,
+                        color: Colors.white,
+                        size: 28,
+                      ),
                     ),
-                    child: controller.isLoading.value
-                        ? const SizedBox(
-                            height: 24,
-                            width: 24,
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2.5,
+                    const SizedBox(width: 14),
+                    const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              'Ramya',
+                              style: TextStyle(
+                                fontSize: 30,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.5,
+                                color: Colors.white,
+                              ),
                             ),
-                          )
-                        : const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.login_rounded),
-                              SizedBox(width: 12),
-                              Text(
-                                'Login',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                            Text(
+                              'Edu',
+                              style: TextStyle(
+                                fontSize: 30,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.5,
+                                color: accentGold,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          'UNIFIED CAMPUS SUITE',
+                          style: TextStyle(
+                            color: Color(0xFF93C5FD),
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.8,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.10),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.white.withOpacity(0.18)),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.auto_awesome_rounded,
+                          color: accentGold, size: 14),
+                      SizedBox(width: 6),
+                      Text(
+                        'Next-Gen School ERP Platform',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'Smart School Operations,\nElevated Experience.',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 30,
+                    height: 1.2,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.6,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Manage admissions, live attendance, fees, report cards & Google Drive cloud storage from one unified portal.',
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.78),
+                    fontSize: 14,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 28),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    _glassFeatureCard(
+                      Icons.groups_rounded,
+                      'Admissions & SIS',
+                      'Complete student lifecycle',
+                    ),
+                    _glassFeatureCard(
+                      Icons.fact_check_rounded,
+                      'Live Attendance',
+                      'Instant class insights',
+                    ),
+                    _glassFeatureCard(
+                      Icons.payments_rounded,
+                      'Smart Fee Desk',
+                      'Receipts & due tracking',
+                    ),
+                    _glassFeatureCard(
+                      Icons.cloud_done_rounded,
+                      'Drive Sync',
+                      'School vault & docs',
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.22),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Colors.white.withOpacity(0.12)),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(
+                        Icons.verified_user_rounded,
+                        color: Color(0xFF34D399),
+                        size: 18,
+                      ),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          '6 Role Portals • Super Admin • School Admin • Teacher • Student • Parent • Staff',
+                          style: TextStyle(
+                            color: Color(0xFFE2E8F0),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMobileBanner() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+      decoration: const BoxDecoration(gradient: AppTheme.auroraGradient),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF6366F1), Color(0xFF38BDF8)],
+              ),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(
+              Icons.school_rounded,
+              color: Colors.white,
+              size: 26,
+            ),
+          ),
+          const SizedBox(width: 14),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      'Ramya',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                    Text(
+                      'Edu',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: accentGold,
+                      ),
+                    ),
+                  ],
+                ),
+                Text(
+                  'Smart School Management Suite',
+                  style: TextStyle(
+                    color: Color(0xFFCBD5E1),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _glassFeatureCard(IconData icon, String title, String subtitle) {
+    return Container(
+      width: 222,
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: Colors.white.withOpacity(0.15)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, color: Colors.white, size: 19),
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.70),
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoginPanel({required bool isDesktop}) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(
+          horizontal: isDesktop ? 44 : 24,
+          vertical: isDesktop ? 36 : 28,
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTheme.indigo.withOpacity(0.09),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: AppTheme.indigo.withOpacity(0.22),
+                      ),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.shield_outlined,
+                          size: 14,
+                          color: AppTheme.indigo,
+                        ),
+                        SizedBox(width: 6),
+                        Text(
+                          'UNIFIED PORTAL SIGN IN',
+                          style: TextStyle(
+                            color: AppTheme.indigo,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Welcome to RamyaEdu',
+                  style: TextStyle(
+                    fontSize: 27,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                    color: AppTheme.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Sign in to continue to your school dashboard.',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppTheme.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 28),
+                _buildLabel('Email Address'),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _emailController,
+                  keyboardType: TextInputType.emailAddress,
+                  textInputAction: TextInputAction.next,
+                  decoration: _inputDecoration(
+                    hint: 'name@school.com',
+                    icon: Icons.alternate_email_rounded,
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Email address is required';
+                    }
+                    if (!GetUtils.isEmail(value.trim())) {
+                      return 'Enter a valid email address';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 20),
+                _buildLabel('Password'),
+                const SizedBox(height: 8),
+                TextFormField(
+                  controller: _passwordController,
+                  obscureText: _obscurePassword,
+                  textInputAction: TextInputAction.done,
+                  onFieldSubmitted: (_) {
+                    if (!controller.isLoading.value) _login();
+                  },
+                  decoration: _inputDecoration(
+                    hint: 'Enter your password',
+                    icon: Icons.lock_outline_rounded,
+                  ).copyWith(
+                    suffixIcon: IconButton(
+                      onPressed: () {
+                        setState(() {
+                          _obscurePassword = !_obscurePassword;
+                        });
+                      },
+                      icon: Icon(
+                        _obscurePassword
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Password is required';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    SizedBox(
+                      height: 24,
+                      width: 24,
+                      child: Checkbox(
+                        value: _rememberMe,
+                        activeColor: AppTheme.indigo,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                        onChanged: (value) {
+                          setState(() {
+                            _rememberMe = value ?? false;
+                          });
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Remember Me',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppTheme.textSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const Spacer(),
+                    TextButton(
+                      onPressed:
+                          controller.isLoading.value ? null : _forgotPassword,
+                      child: const Text('Forgot Password?'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                Obx(
+                  () => Container(
+                    height: 54,
+                    decoration: BoxDecoration(
+                      gradient: controller.isLoading.value
+                          ? null
+                          : AppTheme.primaryActionGradient,
+                      color: controller.isLoading.value
+                          ? AppTheme.border
+                          : null,
+                      borderRadius: BorderRadius.circular(14),
+                      boxShadow: controller.isLoading.value
+                          ? null
+                          : [
+                              BoxShadow(
+                                color: AppTheme.indigo.withOpacity(0.35),
+                                blurRadius: 18,
+                                offset: const Offset(0, 8),
                               ),
                             ],
-                          ),
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: controller.isLoading.value ? null : _login,
+                        child: Center(
+                          child: controller.isLoading.value
+                              ? const SizedBox(
+                                  height: 22,
+                                  width: 22,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2.5,
+                                  ),
+                                )
+                              : const Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      'Login',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.2,
+                                      ),
+                                    ),
+                                    SizedBox(width: 10),
+                                    Icon(
+                                      Icons.arrow_forward_rounded,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                  ],
+                                ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 30),
-              Text(
-                'Secure School Management Platform',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.blueGrey.shade400,
-                  fontSize: 13,
+                const SizedBox(height: 26),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppTheme.surfaceMuted,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppTheme.border),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(
+                        Icons.lock_rounded,
+                        size: 16,
+                        color: AppTheme.success,
+                      ),
+                      SizedBox(width: 9),
+                      Expanded(
+                        child: Text(
+                          'Automatic role routing enabled for Admins, Teachers, Students, Parents & Staff.',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: AppTheme.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 55),
-              Text(
-                '© 2026 RamyaEdu. All rights reserved.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.blueGrey.shade400,
-                  fontSize: 12,
+                const SizedBox(height: 20),
+                const Text(
+                  '© 2026 RamyaEdu School ERP • Secure Cloud Edition',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppTheme.textSecondary,
+                    fontSize: 11.5,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -510,9 +808,9 @@ class _LoginScreenState extends State<LoginScreen> {
     return Text(
       text,
       style: const TextStyle(
-        color: darkBlue,
-        fontSize: 15,
-        fontWeight: FontWeight.w600,
+        color: AppTheme.textPrimary,
+        fontSize: 13.5,
+        fontWeight: FontWeight.w700,
       ),
     );
   }
@@ -523,27 +821,12 @@ class _LoginScreenState extends State<LoginScreen> {
   }) {
     return InputDecoration(
       hintText: hint,
-      prefixIcon: Icon(icon, color: primaryBlue),
+      prefixIcon: Icon(icon, color: AppTheme.indigo, size: 20),
       filled: true,
-      fillColor: const Color(0xFFF8FAFE),
+      fillColor: AppTheme.surfaceMuted,
       contentPadding: const EdgeInsets.symmetric(
-        horizontal: 18,
-        vertical: 18,
-      ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFDCE4F2)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFDCE4F2)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
-          color: primaryBlue,
-          width: 1.5,
-        ),
+        horizontal: 16,
+        vertical: 16,
       ),
     );
   }

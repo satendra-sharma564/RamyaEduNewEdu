@@ -3,78 +3,12 @@ import 'package:get/get.dart';
 
 import 'package:ramyaedu_app/core/theme/app_theme.dart';
 import 'package:ramyaedu_app/shared/widgets/erp_module_widgets.dart';
+import 'package:ramyaedu_app/shared/widgets/premium_ui_widgets.dart';
 import '../controllers/teacher_dashboard_controller.dart';
 import '../controllers/teacher_layout_controller.dart';
 
 class TeacherDashboardHome extends StatelessWidget {
   const TeacherDashboardHome({super.key});
-
-  Widget _statCard({
-    required String title,
-    required String value,
-    required String subtitle,
-    required IconData icon,
-    required Color color,
-  }) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: color.withOpacity(0.10),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: color),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -108,11 +42,25 @@ class TeacherDashboardHome extends StatelessWidget {
                     ? '${d.schoolName} (${d.schoolCode}) • ${d.subjectOrDepartment}'
                     : 'Live classroom, attendance & examination summary.';
 
-                return ErpPageHeader(
+                return PremiumHeroBanner(
+                  badge: 'TEACHER WORKSPACE',
                   title: welcomeName,
                   subtitle: subtitle,
-                  icon: Icons.dashboard_outlined,
+                  icon: Icons.co_present_rounded,
+                  gradientColors: const [
+                    Color(0xFF0F172A),
+                    Color(0xFF134E4A),
+                    Color(0xFF0D9488),
+                  ],
                   onRefresh: controller.fetchDashboard,
+                  primaryActionLabel: layout == null ? null : 'Mark Attendance',
+                  primaryActionIcon: Icons.fact_check_rounded,
+                  onPrimaryAction:
+                      layout == null ? null : () => layout.selectMenu(2),
+                  highlights: [
+                    ('Assigned Classes', '${d.assignedClasses}'),
+                    ('Timetable Periods', '${d.myTimetableCount}'),
+                  ],
                 );
               }),
               const SizedBox(height: 18),
@@ -128,21 +76,23 @@ class TeacherDashboardHome extends StatelessWidget {
               Obx(() {
                 final d = controller.dashboard.value;
                 final cards = [
-                  _statCard(
+                  PremiumStatCard(
                     title: 'School Classes',
                     value: '${d.totalClasses}',
                     subtitle: '${d.assignedClasses} assigned as class teacher',
-                    icon: Icons.class_outlined,
-                    color: AppTheme.primary,
+                    icon: Icons.class_rounded,
+                    color: AppTheme.indigo,
+                    onTap: layout == null ? null : () => layout.selectMenu(1),
                   ),
-                  _statCard(
+                  PremiumStatCard(
                     title: 'Total Students',
                     value: '${d.totalStudents}',
                     subtitle: 'Enrolled across school',
-                    icon: Icons.groups_outlined,
-                    color: Colors.indigo,
+                    icon: Icons.groups_rounded,
+                    color: AppTheme.sky,
+                    onTap: layout == null ? null : () => layout.selectMenu(1),
                   ),
-                  _statCard(
+                  PremiumStatCard(
                     title: "Today's Attendance",
                     value: d.markedAttendanceToday > 0
                         ? '${d.attendancePercent.toStringAsFixed(1)}%'
@@ -150,15 +100,17 @@ class TeacherDashboardHome extends StatelessWidget {
                     subtitle: d.markedAttendanceToday > 0
                         ? '${d.presentToday}/${d.markedAttendanceToday} present'
                         : 'Mark daily sheet',
-                    icon: Icons.fact_check_outlined,
-                    color: Colors.green,
+                    icon: Icons.fact_check_rounded,
+                    color: AppTheme.success,
+                    onTap: layout == null ? null : () => layout.selectMenu(2),
                   ),
-                  _statCard(
+                  PremiumStatCard(
                     title: 'Exams / Timetable',
                     value: '${d.totalExams} / ${d.myTimetableCount}',
                     subtitle: 'Exams & scheduled periods',
-                    icon: Icons.assignment_outlined,
-                    color: Colors.orange,
+                    icon: Icons.assignment_rounded,
+                    color: AppTheme.warning,
+                    onTap: layout == null ? null : () => layout.selectMenu(3),
                   ),
                 ];
 
@@ -170,7 +122,7 @@ class TeacherDashboardHome extends StatelessWidget {
                     crossAxisCount: columns,
                     crossAxisSpacing: 16,
                     mainAxisSpacing: 16,
-                    mainAxisExtent: 120,
+                    mainAxisExtent: 118,
                   ),
                   itemBuilder: (_, idx) => cards[idx],
                 );
@@ -180,12 +132,22 @@ class TeacherDashboardHome extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: _quickActionsCard(layout)),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          _attendanceCard(controller),
+                          const SizedBox(height: 16),
+                          _quickActionsCard(layout),
+                        ],
+                      ),
+                    ),
                     const SizedBox(width: 16),
                     Expanded(child: _noticesCard(controller)),
                   ],
                 )
               else ...[
+                _attendanceCard(controller),
+                const SizedBox(height: 16),
                 _quickActionsCard(layout),
                 const SizedBox(height: 16),
                 _noticesCard(controller),
@@ -197,107 +159,125 @@ class TeacherDashboardHome extends StatelessWidget {
     );
   }
 
+  Widget _attendanceCard(TeacherDashboardController controller) {
+    return Obx(() {
+      final d = controller.dashboard.value;
+      return PremiumSectionCard(
+        title: 'Daily Attendance Snapshot',
+        subtitle: 'Submitted classroom attendance progress',
+        icon: Icons.pie_chart_rounded,
+        accentColor: const Color(0xFF0D9488),
+        child: PremiumAttendanceGauge(
+          percent: d.attendancePercent,
+          present: d.presentToday,
+          total: d.markedAttendanceToday,
+          emptyLabel: 'Mark attendance today to view live breakdown.',
+          accentColor: const Color(0xFF0D9488),
+        ),
+      );
+    });
+  }
+
   Widget _quickActionsCard(TeacherLayoutController? layout) {
-    final actions = <(int, String, IconData)>[
-      (1, 'View Classes & Students', Icons.class_outlined),
-      (2, 'Mark Attendance', Icons.fact_check_outlined),
-      (3, 'Enter Exam Marks', Icons.assignment_outlined),
-      (4, 'View Timetable', Icons.schedule_outlined),
-      (5, 'Notice Board', Icons.campaign_outlined),
+    final actions = <(int, String, IconData, Color)>[
+      (1, 'View Classes & Students', Icons.class_rounded, AppTheme.indigo),
+      (2, 'Mark Attendance', Icons.fact_check_rounded, AppTheme.success),
+      (3, 'Enter Exam Marks', Icons.assignment_rounded, AppTheme.warning),
+      (4, 'View Timetable', Icons.schedule_rounded, AppTheme.sky),
+      (5, 'Notice Board', Icons.campaign_rounded, AppTheme.violet),
     ];
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Quick Teacher Actions',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
+    return PremiumSectionCard(
+      title: 'Quick Teacher Actions',
+      subtitle: 'One-click access to classroom workflows',
+      icon: Icons.bolt_rounded,
+      accentColor: const Color(0xFF0D9488),
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: actions
+            .map(
+              (a) => PremiumQuickActionTile(
+                icon: a.$3,
+                label: a.$2,
+                accentColor: a.$4,
+                onTap: layout == null ? null : () => layout.selectMenu(a.$1),
               ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: actions
-                  .map(
-                    (a) => ActionChip(
-                      avatar: Icon(a.$3, size: 16, color: AppTheme.primary),
-                      label: Text(a.$2),
-                      onPressed: layout == null
-                          ? null
-                          : () => layout.selectMenu(a.$1),
-                    ),
-                  )
-                  .toList(),
-            ),
-          ],
-        ),
+            )
+            .toList(),
       ),
     );
   }
 
   Widget _noticesCard(TeacherDashboardController controller) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Recent Notices',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
-              ),
+    return PremiumSectionCard(
+      title: 'Recent Notices',
+      subtitle: 'Circulars and announcements from administration',
+      icon: Icons.campaign_rounded,
+      accentColor: AppTheme.indigo,
+      child: Obx(() {
+        final list = controller.dashboard.value.recentNotices;
+        if (list.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Text(
+              'No school circulars posted for teachers yet.',
+              style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
             ),
-            const SizedBox(height: 12),
-            Obx(() {
-              final list = controller.dashboard.value.recentNotices;
-              if (list.isEmpty) {
-                return const Text(
-                  'No school circulars posted for teachers yet.',
-                  style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-                );
-              }
-              return Column(
-                children: list
-                    .map(
-                      (n) => ListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        leading: ErpStatusPill(
-                          label: n.priority,
-                          color: n.priority == 'Urgent'
-                              ? Colors.red
-                              : AppTheme.primary,
-                        ),
-                        title: Text(
-                          n.title,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          n.description,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+          );
+        }
+        return Column(
+          children: list
+              .map(
+                (n) => Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppTheme.surfaceMuted,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppTheme.border),
+                  ),
+                  child: Row(
+                    children: [
+                      ErpStatusPill(
+                        label: n.priority,
+                        color: n.priority == 'Urgent'
+                            ? AppTheme.danger
+                            : AppTheme.indigo,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              n.title,
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppTheme.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              n.description,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppTheme.textSecondary,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    )
-                    .toList(),
-              );
-            }),
-          ],
-        ),
-      ),
+                    ],
+                  ),
+                ),
+              )
+              .toList(),
+        );
+      }),
     );
   }
 }

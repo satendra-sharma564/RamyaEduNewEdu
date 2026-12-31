@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import 'package:ramyaedu_app/core/theme/app_theme.dart';
 import 'package:ramyaedu_app/shared/widgets/erp_module_widgets.dart';
+import 'package:ramyaedu_app/shared/widgets/premium_ui_widgets.dart';
 import '../controllers/super_admin_dashboard_controller.dart';
 import '../controllers/super_admin_layout_controller.dart';
 import 'widgets/super_admin_stat_card.dart';
@@ -15,6 +16,9 @@ class SuperAdminDashboardHome extends StatelessWidget {
     final controller = Get.isRegistered<SuperAdminDashboardController>()
         ? Get.find<SuperAdminDashboardController>()
         : Get.put(SuperAdminDashboardController());
+    final layout = Get.isRegistered<SuperAdminLayoutController>()
+        ? Get.find<SuperAdminLayoutController>()
+        : null;
 
     return Container(
       color: AppTheme.background,
@@ -32,37 +36,22 @@ class SuperAdminDashboardHome extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Super Admin Dashboard',
-                            style: TextStyle(
-                              fontSize: 23,
-                              fontWeight: FontWeight.bold,
-                              color: AppTheme.textPrimary,
-                            ),
-                          ),
-                          SizedBox(height: 6),
-                          Text(
-                            'Live platform metrics across registered schools, subscriptions, licenses, payments & support.',
-                            style: TextStyle(
-                              color: AppTheme.textSecondary,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Refresh Platform Overview',
-                      onPressed: controller.fetchDashboard,
-                      icon: const Icon(Icons.refresh),
-                    ),
+                PremiumHeroBanner(
+                  badge: 'CENTRAL PLATFORM CONSOLE',
+                  title: 'Super Admin Dashboard',
+                  subtitle:
+                      'Live platform metrics across registered schools, subscriptions, licenses, payments & support.',
+                  icon: Icons.admin_panel_settings_rounded,
+                  gradientColors: const [
+                    Color(0xFF0F172A),
+                    Color(0xFF31105E),
+                    Color(0xFF4F46E5),
                   ],
+                  onRefresh: controller.fetchDashboard,
+                  primaryActionLabel: layout == null ? null : 'Schools Directory',
+                  primaryActionIcon: Icons.apartment_rounded,
+                  onPrimaryAction:
+                      layout == null ? null : () => layout.selectMenu(1),
                 ),
                 const SizedBox(height: 20),
                 Obx(() {
@@ -84,7 +73,7 @@ class SuperAdminDashboardHome extends StatelessWidget {
                       crossAxisCount: columns,
                       crossAxisSpacing: 16,
                       mainAxisSpacing: 16,
-                      mainAxisExtent: 135,
+                      mainAxisExtent: 120,
                     ),
                     itemBuilder: (context, index) {
                       return SuperAdminStatCard(stat: stats[index]);
@@ -124,62 +113,35 @@ class _QuickNavigationCard extends StatelessWidget {
         ? Get.find<SuperAdminLayoutController>()
         : null;
 
-    final links = <(int, String, IconData)>[
-      (1, 'Schools Directory', Icons.apartment_outlined),
-      (2, 'Subscriptions', Icons.subscriptions_outlined),
-      (3, 'License Keys', Icons.verified_user_outlined),
-      (4, 'Payments', Icons.payments_outlined),
-      (5, 'Analytics', Icons.analytics_outlined),
-      (6, 'Support Tickets', Icons.support_agent_outlined),
-      (7, 'Platform Settings', Icons.settings_outlined),
+    final links = <(int, String, IconData, Color)>[
+      (1, 'Schools Directory', Icons.apartment_rounded, AppTheme.indigo),
+      (2, 'Subscriptions', Icons.subscriptions_rounded, AppTheme.violet),
+      (3, 'License Keys', Icons.verified_user_rounded, AppTheme.success),
+      (4, 'Payments', Icons.payments_rounded, AppTheme.warning),
+      (5, 'Analytics', Icons.analytics_rounded, AppTheme.sky),
+      (6, 'Support Tickets', Icons.support_agent_rounded, AppTheme.danger),
+      (7, 'Platform Settings', Icons.settings_rounded, AppTheme.primary),
     ];
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Row(
-              children: [
-                Icon(
-                  Icons.admin_panel_settings_outlined,
-                  color: AppTheme.primary,
-                ),
-                SizedBox(width: 10),
-                Text(
-                  'Platform Quick Actions',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.textPrimary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Manage central licensing, school accounts, billing records, and support tickets.',
-              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-            ),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: links
-                  .map(
-                    (entry) => ActionChip(
-                      avatar: Icon(entry.$3, size: 16, color: AppTheme.primary),
-                      label: Text(entry.$2),
-                      onPressed: layout == null
-                          ? null
-                          : () => layout.selectMenu(entry.$1),
-                    ),
-                  )
-                  .toList(),
-            ),
-          ],
-        ),
+    return PremiumSectionCard(
+      title: 'Platform Quick Actions',
+      subtitle:
+          'Manage central licensing, school accounts, billing & support tickets',
+      icon: Icons.admin_panel_settings_rounded,
+      accentColor: AppTheme.violet,
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: links
+            .map(
+              (entry) => PremiumQuickActionTile(
+                icon: entry.$3,
+                label: entry.$2,
+                accentColor: entry.$4,
+                onTap: layout == null ? null : () => layout.selectMenu(entry.$1),
+              ),
+            )
+            .toList(),
       ),
     );
   }
@@ -192,70 +154,73 @@ class _RecentPlatformActivities extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Recent Platform Activity',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
+    return PremiumSectionCard(
+      title: 'Recent Platform Activity',
+      subtitle: 'Latest registrations, billing & license events',
+      icon: Icons.timeline_rounded,
+      accentColor: AppTheme.indigo,
+      child: Obx(() {
+        if (controller.isLoading.value &&
+            controller.recentActivities.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.all(20),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        if (controller.recentActivities.isEmpty) {
+          return const Text(
+            'No school registrations, payments, or support activity recorded yet.',
+            style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+          );
+        }
+        return Column(
+          children: controller.recentActivities.map((act) {
+            final dateLabel = (act.timestamp ?? '').length >= 10
+                ? act.timestamp!.substring(0, 10)
+                : '';
+            return Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: AppTheme.surfaceMuted,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppTheme.border),
               ),
-            ),
-            const SizedBox(height: 12),
-            Obx(() {
-              if (controller.isLoading.value &&
-                  controller.recentActivities.isEmpty) {
-                return const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-              if (controller.recentActivities.isEmpty) {
-                return const Text(
-                  'No school registrations, payments, or support activity recorded yet.',
-                  style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-                );
-              }
-              return Column(
-                children: controller.recentActivities.map((act) {
-                  final dateLabel = (act.timestamp ?? '').length >= 10
-                      ? act.timestamp!.substring(0, 10)
-                      : '';
-                  return ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: ErpStatusPill(
-                      label: act.category,
-                      color: AppTheme.primary,
-                    ),
-                    title: Text(
+              child: Row(
+                children: [
+                  ErpStatusPill(
+                    label: act.category,
+                    color: AppTheme.indigo,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
                       act.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 13,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.textPrimary,
                       ),
                     ),
-                    trailing: dateLabel.isNotEmpty
-                        ? Text(
-                            dateLabel,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppTheme.textSecondary,
-                            ),
-                          )
-                        : null,
-                  );
-                }).toList(),
-              );
-            }),
-          ],
-        ),
-      ),
+                  ),
+                  if (dateLabel.isNotEmpty) ...[
+                    const SizedBox(width: 8),
+                    Text(
+                      dateLabel,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            );
+          }).toList(),
+        );
+      }),
     );
   }
 }

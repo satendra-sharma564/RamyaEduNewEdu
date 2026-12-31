@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'package:ramyaedu_app/core/theme/app_theme.dart';
+import 'package:ramyaedu_app/shared/widgets/premium_ui_widgets.dart';
 import '../controllers/staff_layout_controller.dart';
 import '../controllers/staff_portal_controllers.dart';
 import 'staff_dashboard_home.dart';
@@ -21,236 +22,75 @@ class StaffLayout extends StatefulWidget {
 class _StaffLayoutState extends State<StaffLayout> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
+  static const Color _staffAccent = Color(0xFF7C3AED);
+
   static const List<IconData> _icons = [
-    Icons.dashboard_outlined,
-    Icons.directions_bus_outlined,
-    Icons.local_library_outlined,
-    Icons.payments_outlined,
-    Icons.campaign_outlined,
-    Icons.person_outline,
+    Icons.dashboard_rounded,
+    Icons.directions_bus_rounded,
+    Icons.local_library_rounded,
+    Icons.payments_rounded,
+    Icons.campaign_rounded,
+    Icons.person_rounded,
   ];
 
   Widget _buildSidebar(
     StaffLayoutController controller, {
     bool closeDrawerOnTap = false,
   }) {
-    return Container(
-      width: 260,
-      color: AppTheme.primary,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(22, 28, 16, 22),
-            child: Row(
-              children: [
-                Icon(Icons.school_rounded, color: Colors.white, size: 30),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'RamyaEdu',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 21,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 22),
-            child: Text(
-              'STAFF PORTAL',
-              style: TextStyle(
-                color: Color(0xFFB8C7DD),
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 1,
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              itemCount: controller.menuItems.length,
-              itemBuilder: (context, index) {
-                return Obx(() {
-                  final isSelected = controller.selectedIndex.value == index;
-                  final item = controller.menuItems[index];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 5),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: () {
-                        controller.selectMenu(index);
-                        if (closeDrawerOnTap) {
-                          _scaffoldKey.currentState?.closeDrawer();
-                        }
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? Colors.white.withOpacity(0.15)
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              _icons[index],
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                item,
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 13.5,
-                                  fontWeight: isSelected
-                                      ? FontWeight.w600
-                                      : FontWeight.w400,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                });
-              },
-            ),
-          ),
-        ],
+    final items = List.generate(
+      controller.menuItems.length,
+      (i) => SidebarNavItemData(
+        title: controller.menuItems[i],
+        icon: i < _icons.length ? _icons[i] : Icons.circle_outlined,
       ),
     );
+
+    return Obx(() {
+      return PremiumSidebarShell(
+        portalBadge: 'STAFF PORTAL',
+        footerText: 'Operations Desk Online',
+        accentColor: _staffAccent,
+        items: items,
+        selectedIndex: controller.selectedIndex.value,
+        onItemSelected: (index) {
+          controller.selectMenu(index);
+          if (closeDrawerOnTap) {
+            _scaffoldKey.currentState?.closeDrawer();
+          }
+        },
+      );
+    });
   }
 
   Widget _buildHeader(
-    BuildContext context,
     StaffLayoutController layoutCtrl,
     StaffPortalDashboardController dashCtrl,
     bool isDesktop,
   ) {
-    return Container(
-      height: 68,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: AppTheme.border)),
-      ),
-      child: Row(
-        children: [
-          if (!isDesktop) ...[
-            IconButton(
-              icon: const Icon(Icons.menu, color: AppTheme.textPrimary),
-              onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-            ),
-            const SizedBox(width: 8),
-          ],
-          Expanded(
-            child: Obx(() {
-              final title =
-                  layoutCtrl.menuItems[layoutCtrl.selectedIndex.value];
-              final schoolName = dashCtrl.dashboard.value.schoolName;
-              return Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                  if (schoolName.isNotEmpty)
-                    Text(
-                      schoolName,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        color: AppTheme.textSecondary,
-                      ),
-                    ),
-                ],
-              );
-            }),
-          ),
-          Obx(() {
-            final profile = dashCtrl.dashboard.value.profile;
-            final name =
-                profile.name.isNotEmpty ? profile.name : 'Staff Member';
-            final dept = profile.subjectOrDepartment.isNotEmpty
-                ? profile.subjectOrDepartment
-                : profile.roleCategory;
-            return InkWell(
-              borderRadius: BorderRadius.circular(24),
-              onTap: () => layoutCtrl.selectMenu(5),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppTheme.background,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppTheme.border),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircleAvatar(
-                      radius: 14,
-                      backgroundColor: AppTheme.primary,
-                      child: Text(
-                        name[0].toUpperCase(),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          name,
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.textPrimary,
-                          ),
-                        ),
-                        Text(
-                          dept,
-                          style: const TextStyle(
-                            fontSize: 10.5,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }),
-        ],
-      ),
-    );
+    return Obx(() {
+      final title = layoutCtrl.menuItems[layoutCtrl.selectedIndex.value];
+      final schoolName = dashCtrl.dashboard.value.schoolName;
+      final profile = dashCtrl.dashboard.value.profile;
+      final name = profile.name.isNotEmpty ? profile.name : 'Staff Member';
+      final dept = profile.subjectOrDepartment.isNotEmpty
+          ? profile.subjectOrDepartment
+          : (profile.roleCategory.isNotEmpty
+              ? profile.roleCategory
+              : 'Campus Operations');
+
+      return PremiumHeaderBar(
+        title: title,
+        subtitle: schoolName.isNotEmpty
+            ? schoolName
+            : 'Transport, Library & Fee Counter',
+        userLabel: name,
+        userRoleLabel: dept,
+        accentColor: _staffAccent,
+        showMenuButton: !isDesktop,
+        onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
+        onProfilePressed: () => layoutCtrl.selectMenu(5),
+      );
+    });
   }
 
   Widget _buildPage(int index) {
@@ -290,6 +130,7 @@ class _StaffLayoutState extends State<StaffLayout> {
           drawer: isDesktop
               ? null
               : Drawer(
+                  width: 264,
                   child: _buildSidebar(layoutCtrl, closeDrawerOnTap: true),
                 ),
           body: Row(
@@ -298,7 +139,7 @@ class _StaffLayoutState extends State<StaffLayout> {
               Expanded(
                 child: Column(
                   children: [
-                    _buildHeader(context, layoutCtrl, dashCtrl, isDesktop),
+                    _buildHeader(layoutCtrl, dashCtrl, isDesktop),
                     Expanded(
                       child: Obx(
                         () => _buildPage(layoutCtrl.selectedIndex.value),

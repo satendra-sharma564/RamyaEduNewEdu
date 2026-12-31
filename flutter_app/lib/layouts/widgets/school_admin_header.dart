@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
-import '../../core/theme/app_theme.dart';
+import 'package:ramyaedu_app/core/theme/app_theme.dart';
+import 'package:ramyaedu_app/shared/widgets/premium_ui_widgets.dart';
+import '../controllers/school_admin_layout_controller.dart';
 
 class SchoolAdminHeader extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onMenuTap;
@@ -15,98 +18,41 @@ class SchoolAdminHeader extends StatelessWidget implements PreferredSizeWidget {
   });
 
   @override
-  Size get preferredSize => const Size.fromHeight(72);
+  Size get preferredSize => const Size.fromHeight(74);
 
   @override
   Widget build(BuildContext context) {
-    return AppBar(
-      toolbarHeight: 72,
-      backgroundColor: AppTheme.surface,
-      elevation: 0,
-      automaticallyImplyLeading: false,
-      leading: showMenuButton
-          ? IconButton(
-              tooltip: 'Open Menu',
-              onPressed: onMenuTap ??
-                  () => Scaffold.maybeOf(context)?.openDrawer(),
-              icon: const Icon(Icons.menu),
-            )
-          : null,
-      title: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'School Admin Panel',
-            style: TextStyle(
-              color: AppTheme.textPrimary,
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          SizedBox(height: 3),
-          Text(
-            'Manage your school efficiently',
-            style: TextStyle(
-              color: AppTheme.textSecondary,
-              fontSize: 11,
-              fontWeight: FontWeight.normal,
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        IconButton(
-          tooltip: 'Notifications',
-          onPressed: () {},
-          icon: const Icon(
-            Icons.notifications_none_outlined,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        const SizedBox(width: 8),
-        InkWell(
-          onTap: onProfilePressed,
-          borderRadius: BorderRadius.circular(50),
-          child: Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE8EEFA),
-              borderRadius: BorderRadius.circular(50),
-            ),
-            child: const Icon(
-              Icons.person_outline,
-              color: AppTheme.primary,
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        if (MediaQuery.sizeOf(context).width >= 600) ...[
-          const Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'School Admin',
-                style: TextStyle(
-                  color: AppTheme.textPrimary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Text(
-                'Administrator',
-                style: TextStyle(
-                  color: AppTheme.textSecondary,
-                  fontSize: 10,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(width: 20),
-        ] else
-          const SizedBox(width: 12),
-      ],
-    );
+    final layoutCtrl = Get.isRegistered<SchoolAdminLayoutController>()
+        ? Get.find<SchoolAdminLayoutController>()
+        : null;
+
+    if (layoutCtrl == null) {
+      return PremiumHeaderBar(
+        title: 'School Admin Panel',
+        subtitle: 'Manage your school efficiently',
+        userLabel: 'School Admin',
+        userRoleLabel: 'Administrator',
+        accentColor: AppTheme.indigo,
+        showMenuButton: showMenuButton,
+        onMenuTap: onMenuTap,
+        onProfilePressed: onProfilePressed,
+      );
+    }
+
+    return Obx(() {
+      final idx = layoutCtrl.selectedIndex.value;
+      final item = layoutCtrl.menuItems[idx];
+      return PremiumHeaderBar(
+        title: idx == 0 ? 'School Admin Panel' : item.title,
+        subtitle:
+            idx == 0 ? 'Manage your school efficiently' : item.subtitle,
+        userLabel: 'School Admin',
+        userRoleLabel: 'Administrator',
+        accentColor: AppTheme.indigo,
+        showMenuButton: showMenuButton,
+        onMenuTap: onMenuTap,
+        onProfilePressed: onProfilePressed,
+      );
+    });
   }
 }

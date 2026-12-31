@@ -3,82 +3,12 @@ import 'package:get/get.dart';
 
 import 'package:ramyaedu_app/core/theme/app_theme.dart';
 import 'package:ramyaedu_app/shared/widgets/erp_module_widgets.dart';
+import 'package:ramyaedu_app/shared/widgets/premium_ui_widgets.dart';
 import '../controllers/staff_layout_controller.dart';
 import '../controllers/staff_portal_controllers.dart';
 
 class StaffDashboardHome extends StatelessWidget {
   const StaffDashboardHome({super.key});
-
-  Widget _statCard({
-    required String title,
-    required String value,
-    required String subtitle,
-    required IconData icon,
-    required Color color,
-    VoidCallback? onTap,
-  }) {
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: color.withOpacity(0.10),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, color: color),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      value,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.textPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 10.5,
-                        color: AppTheme.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -106,15 +36,29 @@ class StaffDashboardHome extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ErpPageHeader(
+                PremiumHeroBanner(
+                  badge: 'CAMPUS OPERATIONS DESK',
                   title: profile.name.isNotEmpty
                       ? 'Welcome, ${profile.name}'
                       : 'Staff Operations Overview',
                   subtitle: d.schoolName.isNotEmpty
                       ? '${d.schoolName} • ${profile.subjectOrDepartment.isNotEmpty ? profile.subjectOrDepartment : profile.roleCategory}'
                       : 'Manage daily transport, library, fee counter, and school notices.',
-                  icon: Icons.badge_outlined,
+                  icon: Icons.badge_rounded,
+                  gradientColors: const [
+                    Color(0xFF0F172A),
+                    Color(0xFF4C1D95),
+                    Color(0xFF7C3AED),
+                  ],
                   onRefresh: controller.fetchDashboard,
+                  primaryActionLabel: layout == null ? null : 'Fee Counter',
+                  primaryActionIcon: Icons.payments_rounded,
+                  onPrimaryAction:
+                      layout == null ? null : () => layout.selectMenu(3),
+                  highlights: [
+                    ('Active Bus Routes', '${d.activeRoutes}/${d.totalRoutes}'),
+                    ('Campus Staff', '${d.totalStaffCount}'),
+                  ],
                 ),
                 const SizedBox(height: 20),
                 if (controller.errorMessage.value.isNotEmpty)
@@ -128,127 +72,143 @@ class StaffDashboardHome extends StatelessWidget {
                     child: Center(child: CircularProgressIndicator()),
                   )
                 else ...[
-                  GridView.count(
+                  GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    crossAxisCount: columns,
-                    crossAxisSpacing: 16,
-                    mainAxisSpacing: 16,
-                    childAspectRatio: columns == 1 ? 2.8 : 2.1,
-                    children: [
-                      _statCard(
-                        title: 'Active Bus Routes',
-                        value: '${d.activeRoutes}/${d.totalRoutes}',
-                        subtitle: '${d.maintenanceRoutes} in maintenance',
-                        icon: Icons.directions_bus_outlined,
-                        color: const Color(0xFF1D4ED8),
-                        onTap: () => layout?.selectMenu(1),
-                      ),
-                      _statCard(
-                        title: 'Library Available',
-                        value: '${d.availableBookCopies}/${d.totalBookCopies}',
-                        subtitle: '${d.totalBookTitles} titles cataloged',
-                        icon: Icons.local_library_outlined,
-                        color: const Color(0xFF047857),
-                        onTap: () => layout?.selectMenu(2),
-                      ),
-                      _statCard(
-                        title: 'Pending Fee Invoices',
-                        value: '${d.pendingInvoices}',
-                        subtitle:
-                            '₹${d.pendingFeeBalance.toStringAsFixed(0)} balance due',
-                        icon: Icons.payments_outlined,
-                        color: const Color(0xFFD97706),
-                        onTap: () => layout?.selectMenu(3),
-                      ),
-                      _statCard(
-                        title: 'Campus Staff',
-                        value: '${d.totalStaffCount}',
-                        subtitle: '${d.noticesCount} active staff notices',
-                        icon: Icons.groups_outlined,
-                        color: const Color(0xFF6D28D9),
-                        onTap: () => layout?.selectMenu(4),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Expanded(
-                                child: Text(
-                                  'Recent Notices for Staff',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppTheme.textPrimary,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              TextButton(
-                                onPressed: () => layout?.selectMenu(4),
-                                child: const Text('View All & Directory'),
-                              ),
-                            ],
+                    itemCount: 4,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: columns,
+                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 16,
+                      mainAxisExtent: 120,
+                    ),
+                    itemBuilder: (_, idx) {
+                      return switch (idx) {
+                        0 => PremiumStatCard(
+                            title: 'Active Bus Routes',
+                            value: '${d.activeRoutes}/${d.totalRoutes}',
+                            subtitle: '${d.maintenanceRoutes} in maintenance',
+                            icon: Icons.directions_bus_rounded,
+                            color: AppTheme.accent,
+                            onTap: () => layout?.selectMenu(1),
                           ),
-                          const SizedBox(height: 12),
-                          if (d.recentNotices.isEmpty)
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 20),
-                              child: Center(
-                                child: Text(
-                                  'No recent notices for staff.',
-                                  style:
-                                      TextStyle(color: AppTheme.textSecondary),
-                                ),
-                              ),
-                            )
-                          else
-                            ...d.recentNotices.map(
-                              (n) => ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                leading: CircleAvatar(
-                                  backgroundColor:
-                                      AppTheme.primary.withOpacity(0.1),
-                                  child: const Icon(
-                                    Icons.campaign_outlined,
-                                    color: AppTheme.primary,
-                                    size: 18,
-                                  ),
-                                ),
-                                title: Text(
-                                  n.title,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                subtitle: Text(
-                                  n.description,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                trailing: ErpStatusPill(
-                                  label: n.priority,
-                                  color: n.priority == 'Urgent'
-                                      ? Colors.red
-                                      : n.priority == 'Important'
-                                          ? Colors.orange
-                                          : AppTheme.primary,
-                                ),
+                        1 => PremiumStatCard(
+                            title: 'Library Available',
+                            value:
+                                '${d.availableBookCopies}/${d.totalBookCopies}',
+                            subtitle: '${d.totalBookTitles} titles cataloged',
+                            icon: Icons.local_library_rounded,
+                            color: AppTheme.success,
+                            onTap: () => layout?.selectMenu(2),
+                          ),
+                        2 => PremiumStatCard(
+                            title: 'Pending Fee Invoices',
+                            value: '${d.pendingInvoices}',
+                            subtitle:
+                                '₹${d.pendingFeeBalance.toStringAsFixed(0)} balance due',
+                            icon: Icons.payments_rounded,
+                            color: AppTheme.warning,
+                            onTap: () => layout?.selectMenu(3),
+                          ),
+                        _ => PremiumStatCard(
+                            title: 'Campus Staff',
+                            value: '${d.totalStaffCount}',
+                            subtitle: '${d.noticesCount} active staff notices',
+                            icon: Icons.groups_rounded,
+                            color: AppTheme.violet,
+                            onTap: () => layout?.selectMenu(4),
+                          ),
+                      };
+                    },
+                  ),
+                  const SizedBox(height: 22),
+                  PremiumSectionCard(
+                    title: 'Recent Notices for Staff',
+                    subtitle: 'Latest operational circulars & updates',
+                    icon: Icons.campaign_rounded,
+                    accentColor: AppTheme.violet,
+                    trailing: TextButton.icon(
+                      onPressed: () => layout?.selectMenu(4),
+                      icon: const Icon(Icons.arrow_forward_rounded, size: 17),
+                      label: const Text('View All & Directory'),
+                    ),
+                    child: d.recentNotices.isEmpty
+                        ? const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            child: Center(
+                              child: Text(
+                                'No recent notices for staff.',
+                                style:
+                                    TextStyle(color: AppTheme.textSecondary),
                               ),
                             ),
-                        ],
-                      ),
-                    ),
+                          )
+                        : Column(
+                            children: d.recentNotices.map((n) {
+                              return Container(
+                                margin: const EdgeInsets.only(bottom: 10),
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.surfaceMuted,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: AppTheme.border),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 38,
+                                      height: 38,
+                                      decoration: BoxDecoration(
+                                        color:
+                                            AppTheme.violet.withOpacity(0.11),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: const Icon(
+                                        Icons.campaign_rounded,
+                                        color: AppTheme.violet,
+                                        size: 19,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            n.title,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: 13.5,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            n.description,
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              color: AppTheme.textSecondary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    ErpStatusPill(
+                                      label: n.priority,
+                                      color: n.priority == 'Urgent'
+                                          ? AppTheme.danger
+                                          : n.priority == 'Important'
+                                              ? AppTheme.warning
+                                              : AppTheme.indigo,
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                          ),
                   ),
                 ],
               ],

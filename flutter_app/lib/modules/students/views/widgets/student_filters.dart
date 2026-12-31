@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:ramyaedu_app/core/theme/app_theme.dart';
+
 class StudentFilters extends StatelessWidget {
   final ValueChanged<String> onSearch;
   final ValueChanged<String> onStatusChanged;
@@ -16,87 +18,60 @@ class StudentFilters extends StatelessWidget {
   Widget build(BuildContext context) {
     const statuses = ['All', 'Active', 'Inactive'];
 
-    final theme = Theme.of(context);
-    final primaryColor = theme.colorScheme.primary;
-
-    return Card(
-      elevation: 1,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color: theme.dividerColor.withOpacity(0.4),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Search & Filters',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              onChanged: onSearch,
-              decoration: InputDecoration(
-                hintText: 'Search name, admission no., phone...',
-                hintStyle: TextStyle(
-                  color: theme.hintColor,
-                  fontSize: 13,
-                ),
-                prefixIcon: Icon(
-                  Icons.search,
-                  color: primaryColor,
-                ),
-                filled: true,
-                fillColor: theme.colorScheme.surface,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(
-                    color: theme.dividerColor,
-                  ),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(
-                    color: theme.dividerColor,
-                  ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                  borderSide: BorderSide(
-                    color: primaryColor,
-                    width: 1.5,
-                  ),
+    return Container(
+      decoration: AppTheme.elevatedCardDecoration,
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.tune_rounded, size: 18, color: AppTheme.indigo),
+              SizedBox(width: 8),
+              Text(
+                'Search & Filters',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.textPrimary,
                 ),
               ),
-            ),
-            const SizedBox(height: 18),
-            const Text(
-              'Student Status',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+            ],
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            onChanged: onSearch,
+            decoration: const InputDecoration(
+              hintText: 'Search name, admission no., phone...',
+              prefixIcon: Icon(
+                Icons.search_rounded,
+                color: AppTheme.indigo,
               ),
             ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 10,
-              runSpacing: 8,
-              children: statuses.map((status) {
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const Text(
+                'Status:',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.textSecondary,
+                ),
+              ),
+              ...statuses.map((status) {
                 final selected = selectedStatus == status;
-
                 final label =
                     status == 'All' ? 'All Students' : '$status Students';
+                final chipColor = status == 'Active'
+                    ? AppTheme.success
+                    : status == 'Inactive'
+                        ? AppTheme.warning
+                        : AppTheme.indigo;
 
                 return ChoiceChip(
                   label: Text(label),
@@ -105,43 +80,35 @@ class StudentFilters extends StatelessWidget {
                   onSelected: (_) => onStatusChanged(status),
                   avatar: Icon(
                     status == 'All'
-                        ? Icons.groups_outlined
+                        ? Icons.groups_rounded
                         : status == 'Active'
-                            ? Icons.check_circle_outline
-                            : Icons.person_off_outlined,
-                    size: 17,
-                    color: selected
-                        ? Colors.white
-                        : status == 'Active'
-                            ? Colors.green
-                            : status == 'Inactive'
-                                ? Colors.orange
-                                : theme.iconTheme.color,
+                            ? Icons.check_circle_rounded
+                            : Icons.person_off_rounded,
+                    size: 16,
+                    color: selected ? Colors.white : chipColor,
                   ),
                   labelStyle: TextStyle(
-                    fontSize: 12,
+                    fontSize: 12.5,
                     fontWeight: FontWeight.w600,
-                    color: selected
-                        ? Colors.white
-                        : theme.textTheme.bodyMedium?.color,
+                    color: selected ? Colors.white : AppTheme.textPrimary,
                   ),
-                  selectedColor: primaryColor,
-                  backgroundColor: theme.colorScheme.surface,
+                  selectedColor: chipColor,
+                  backgroundColor: AppTheme.surfaceMuted,
                   side: BorderSide(
-                    color: selected ? primaryColor : theme.dividerColor,
+                    color: selected ? chipColor : AppTheme.border,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(9),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
-                    vertical: 5,
+                    vertical: 6,
                   ),
                 );
-              }).toList(),
-            ),
-          ],
-        ),
+              }),
+            ],
+          ),
+        ],
       ),
     );
   }

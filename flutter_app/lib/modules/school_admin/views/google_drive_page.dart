@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'package:ramyaedu_app/core/theme/app_theme.dart';
+import 'package:ramyaedu_app/shared/widgets/erp_module_widgets.dart';
 import '../controllers/google_drive_controller.dart';
 
 class GoogleDrivePage extends StatefulWidget {
@@ -37,7 +38,9 @@ class _GoogleDrivePageState extends State<GoogleDrivePage> {
     GoogleDriveController controller,
   ) async {
     final launched = await controller.connectDirectly();
-    if (!launched && context.mounted && controller.errorMessage.value.isNotEmpty) {
+    if (!launched &&
+        context.mounted &&
+        controller.errorMessage.value.isNotEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(controller.errorMessage.value)),
       );
@@ -56,13 +59,13 @@ class _GoogleDrivePageState extends State<GoogleDrivePage> {
           'Files already saved inside Google Drive will remain intact and will NOT be deleted.',
         ),
         actions: [
-          TextButton(
+          OutlinedButton(
             onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: AppTheme.danger,
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
@@ -87,158 +90,189 @@ class _GoogleDrivePageState extends State<GoogleDrivePage> {
       padding: const EdgeInsets.all(24),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 850),
+          constraints: const BoxConstraints(maxWidth: 880),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Google Drive Integration',
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.textPrimary,
-                          ),
-                        ),
-                        SizedBox(height: 6),
-                        Text(
-                          'Manage school Google Drive storage for branding images, documents, and student files.',
-                          style: TextStyle(
-                            color: AppTheme.textSecondary,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Refresh status',
-                    onPressed: controller.fetchStatus,
-                    icon: const Icon(Icons.refresh),
-                  ),
-                ],
+              ErpPageHeader(
+                title: 'Google Drive Integration',
+                subtitle:
+                    'Manage school Google Drive storage for branding images, documents, and student files.',
+                icon: Icons.cloud_done_rounded,
+                onRefresh: controller.fetchStatus,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
               Obx(() {
                 if (controller.isLoadingStatus.value &&
                     controller.driveStatus.value == null) {
-                  return const Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(32),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
+                  return Container(
+                    decoration: AppTheme.elevatedCardDecoration,
+                    padding: const EdgeInsets.all(36),
+                    child: const Center(child: CircularProgressIndicator()),
                   );
                 }
 
                 final status = controller.driveStatus.value;
                 final connected = status?.connected == true;
+                final statusColor =
+                    connected ? AppTheme.success : AppTheme.warning;
 
                 return Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: AppTheme.surface,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppTheme.border),
-                  ),
+                  decoration: AppTheme.elevatedCardDecoration,
+                  clipBehavior: Clip.antiAlias,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Icon(
-                            connected
-                                ? Icons.cloud_done_outlined
-                                : Icons.cloud_off_outlined,
-                            color: connected ? Colors.green : Colors.orange,
-                            size: 28,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              connected
-                                  ? 'Google Drive Connected'
-                                  : 'Google Drive Not Connected',
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: AppTheme.textPrimary,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        connected
-                            ? 'Account: ${status?.accountEmail ?? 'Connected account'}'
-                            : 'Connect your school Google account to store school branding, documents, and student files securely.',
-                        style: const TextStyle(
-                          color: AppTheme.textSecondary,
-                          fontSize: 13,
-                        ),
-                      ),
-                      if (controller.errorMessage.value.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        Text(
-                          controller.errorMessage.value,
-                          style: const TextStyle(
-                            color: Colors.red,
-                            fontSize: 13,
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(22),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: connected
+                                ? [
+                                    const Color(0xFF064E3B),
+                                    const Color(0xFF059669),
+                                  ]
+                                : [
+                                    const Color(0xFF1E1B4B),
+                                    const Color(0xFF2563EB),
+                                  ],
                           ),
                         ),
-                      ],
-                      const SizedBox(height: 20),
-                      Wrap(
-                        spacing: 12,
-                        runSpacing: 12,
-                        children: [
-                          if (!connected)
-                            ElevatedButton.icon(
-                              onPressed: controller.isConnecting.value
-                                  ? null
-                                  : () => _startConnect(context, controller),
-                              icon: controller.isConnecting.value
-                                  ? const SizedBox(
-                                      width: 16,
-                                      height: 16,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : const Icon(Icons.link),
-                              label: Text(
-                                controller.isConnecting.value
-                                    ? 'Connecting...'
-                                    : 'Connect Google Drive',
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 52,
+                              height: 52,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.16),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Icon(
+                                connected
+                                    ? Icons.cloud_done_rounded
+                                    : Icons.cloud_off_rounded,
+                                color: Colors.white,
+                                size: 28,
                               ),
                             ),
-                          if (connected)
-                            OutlinedButton.icon(
-                              onPressed: controller.isDisconnecting.value
-                                  ? null
-                                  : () => _confirmDisconnect(
-                                        context,
-                                        controller,
-                                      ),
-                              icon: const Icon(
-                                Icons.link_off,
-                                color: Colors.red,
-                              ),
-                              label: Text(
-                                controller.isDisconnecting.value
-                                    ? 'Disconnecting...'
-                                    : 'Disconnect',
-                                style: const TextStyle(color: Colors.red),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    connected
+                                        ? 'Google Drive Connected'
+                                        : 'Google Drive Not Connected',
+                                    style: const TextStyle(
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    connected
+                                        ? 'Account: ${status?.accountEmail ?? 'Connected account'}'
+                                        : 'Connect your school Google account to store school branding, documents, and student files securely.',
+                                    style: TextStyle(
+                                      color: Colors.white.withOpacity(0.86),
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                        ],
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Wrap(
+                              spacing: 10,
+                              runSpacing: 10,
+                              children: [
+                                ErpStatusPill(
+                                  label: connected ? 'Active Vault' : 'Setup Pending',
+                                  color: statusColor,
+                                ),
+                                const ErpStatusPill(
+                                  label: 'Least-Privilege Scope (drive.file)',
+                                  color: AppTheme.indigo,
+                                ),
+                                const ErpStatusPill(
+                                  label: 'Encrypted OAuth 2.0',
+                                  color: AppTheme.sky,
+                                ),
+                              ],
+                            ),
+                            if (controller.errorMessage.value.isNotEmpty) ...[
+                              const SizedBox(height: 16),
+                              ErpErrorBanner(
+                                message: controller.errorMessage.value,
+                                onRetry: controller.fetchStatus,
+                              ),
+                            ],
+                            const SizedBox(height: 22),
+                            Wrap(
+                              spacing: 12,
+                              runSpacing: 12,
+                              children: [
+                                if (!connected)
+                                  ElevatedButton.icon(
+                                    onPressed: controller.isConnecting.value
+                                        ? null
+                                        : () => _startConnect(
+                                              context,
+                                              controller,
+                                            ),
+                                    icon: controller.isConnecting.value
+                                        ? const SizedBox(
+                                            width: 16,
+                                            height: 16,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white,
+                                            ),
+                                          )
+                                        : const Icon(Icons.link_rounded),
+                                    label: Text(
+                                      controller.isConnecting.value
+                                          ? 'Connecting...'
+                                          : 'Connect Google Drive',
+                                    ),
+                                  ),
+                                if (connected)
+                                  OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: AppTheme.danger,
+                                      side: BorderSide(
+                                        color:
+                                            AppTheme.danger.withOpacity(0.4),
+                                      ),
+                                    ),
+                                    onPressed: controller.isDisconnecting.value
+                                        ? null
+                                        : () => _confirmDisconnect(
+                                              context,
+                                              controller,
+                                            ),
+                                    icon: const Icon(Icons.link_off_rounded),
+                                    label: Text(
+                                      controller.isDisconnecting.value
+                                          ? 'Disconnecting...'
+                                          : 'Disconnect',
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),

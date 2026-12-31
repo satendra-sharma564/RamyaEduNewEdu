@@ -3,78 +3,12 @@ import 'package:get/get.dart';
 
 import 'package:ramyaedu_app/core/theme/app_theme.dart';
 import 'package:ramyaedu_app/shared/widgets/erp_module_widgets.dart';
+import 'package:ramyaedu_app/shared/widgets/premium_ui_widgets.dart';
 import '../controllers/parent_layout_controller.dart';
 import '../controllers/parent_portal_controllers.dart';
 
 class ParentDashboardHome extends StatelessWidget {
   const ParentDashboardHome({super.key});
-
-  Widget _statCard({
-    required String title,
-    required String value,
-    required String subtitle,
-    required IconData icon,
-    required Color color,
-  }) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: color.withOpacity(0.10),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(icon, color: color),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      color: AppTheme.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -108,14 +42,74 @@ class ParentDashboardHome extends StatelessWidget {
                 final subtitle = child != null
                     ? 'Viewing ${child.name} (${child.className}-${child.section}, Adm: ${child.admissionNo}) • ${d.schoolName}'
                     : 'Track your child attendance, fee invoices, exam marks & notices.';
-                return ErpPageHeader(
+
+                return PremiumHeroBanner(
+                  badge: 'FAMILY CONNECT PORTAL',
                   title: title,
                   subtitle: subtitle,
-                  icon: Icons.family_restroom,
+                  icon: Icons.family_restroom_rounded,
+                  gradientColors: const [
+                    Color(0xFF0F172A),
+                    Color(0xFF78350F),
+                    Color(0xFFD97706),
+                  ],
                   onRefresh: controller.fetchDashboard,
+                  primaryActionLabel: layout == null ? null : 'Fee Invoices',
+                  primaryActionIcon: Icons.payments_rounded,
+                  onPrimaryAction:
+                      layout == null ? null : () => layout.selectMenu(2),
+                  highlights: [
+                    if (child != null) ('Student', child.name),
+                    if (d.children.length > 1)
+                      ('Linked Children', '${d.children.length}'),
+                  ],
                 );
               }),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
+              Obx(() {
+                final children = controller.dashboard.value.children;
+                if (children.length <= 1) return const SizedBox.shrink();
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  padding: const EdgeInsets.all(14),
+                  decoration: AppTheme.elevatedCardDecoration,
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      const Text(
+                        'Select Child:',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.textPrimary,
+                        ),
+                      ),
+                      ...children.map((c) {
+                        final active = controller.selectedChildId.value ==
+                                c.studentId ||
+                            (controller.selectedChildId.value.isEmpty &&
+                                c == children.first);
+                        return ChoiceChip(
+                          selected: active,
+                          showCheckmark: false,
+                          label:
+                              Text('${c.name} (${c.className}-${c.section})'),
+                          labelStyle: TextStyle(
+                            color: active ? Colors.white : AppTheme.textPrimary,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12.5,
+                          ),
+                          selectedColor: AppTheme.warning,
+                          onSelected: (_) =>
+                              controller.selectChild(c.studentId),
+                        );
+                      }),
+                    ],
+                  ),
+                );
+              }),
               Obx(() {
                 if (controller.errorMessage.value.isNotEmpty) {
                   return ErpErrorBanner(
@@ -128,37 +122,41 @@ class ParentDashboardHome extends StatelessWidget {
               Obx(() {
                 final d = controller.dashboard.value;
                 final cards = [
-                  _statCard(
+                  PremiumStatCard(
                     title: 'Child Attendance',
                     value: d.totalMarkedDays > 0
                         ? '${d.attendancePercent.toStringAsFixed(1)}%'
                         : 'No records',
                     subtitle:
                         '${d.presentDays}/${d.totalMarkedDays} days present',
-                    icon: Icons.fact_check_outlined,
-                    color: Colors.green,
+                    icon: Icons.fact_check_rounded,
+                    color: AppTheme.success,
+                    onTap: layout == null ? null : () => layout.selectMenu(1),
                   ),
-                  _statCard(
+                  PremiumStatCard(
                     title: 'Pending Fees',
                     value: '₹${d.pendingFeesAmount.toStringAsFixed(0)}',
                     subtitle: 'Paid: ₹${d.paidFeesAmount.toStringAsFixed(0)}',
-                    icon: Icons.payments_outlined,
-                    color: Colors.orange,
+                    icon: Icons.payments_rounded,
+                    color: AppTheme.warning,
+                    onTap: layout == null ? null : () => layout.selectMenu(2),
                   ),
-                  _statCard(
+                  PremiumStatCard(
                     title: 'Scheduled Exams',
                     value: '${d.examsCount}',
                     subtitle: 'Assessments & results',
-                    icon: Icons.assignment_turned_in_outlined,
-                    color: AppTheme.primary,
+                    icon: Icons.assignment_turned_in_rounded,
+                    color: AppTheme.indigo,
+                    onTap: layout == null ? null : () => layout.selectMenu(3),
                   ),
-                  _statCard(
+                  PremiumStatCard(
                     title: 'Messages & Notices',
                     value:
                         '${d.recentNotices.length + d.recentCommunications.length}',
                     subtitle: 'School circulars & updates',
-                    icon: Icons.campaign_outlined,
-                    color: Colors.indigo,
+                    icon: Icons.campaign_rounded,
+                    color: AppTheme.sky,
+                    onTap: layout == null ? null : () => layout.selectMenu(4),
                   ),
                 ];
 
@@ -170,7 +168,7 @@ class ParentDashboardHome extends StatelessWidget {
                     crossAxisCount: columns,
                     crossAxisSpacing: 16,
                     mainAxisSpacing: 16,
-                    mainAxisExtent: 120,
+                    mainAxisExtent: 118,
                   ),
                   itemBuilder: (_, idx) => cards[idx],
                 );
@@ -180,12 +178,22 @@ class ParentDashboardHome extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(child: _quickLinksCard(layout)),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          _attendanceCard(controller),
+                          const SizedBox(height: 16),
+                          _quickLinksCard(layout),
+                        ],
+                      ),
+                    ),
                     const SizedBox(width: 16),
                     Expanded(child: _updatesCard(controller)),
                   ],
                 )
               else ...[
+                _attendanceCard(controller),
+                const SizedBox(height: 16),
                 _quickLinksCard(layout),
                 const SizedBox(height: 16),
                 _updatesCard(controller),
@@ -197,128 +205,165 @@ class ParentDashboardHome extends StatelessWidget {
     );
   }
 
+  Widget _attendanceCard(ParentPortalDashboardController controller) {
+    return Obx(() {
+      final d = controller.dashboard.value;
+      return PremiumSectionCard(
+        title: 'Child Attendance Overview',
+        subtitle: 'Recorded attendance for selected child',
+        icon: Icons.pie_chart_rounded,
+        accentColor: AppTheme.warning,
+        child: PremiumAttendanceGauge(
+          percent: d.attendancePercent,
+          present: d.presentDays,
+          total: d.totalMarkedDays,
+          emptyLabel: 'Attendance summary will appear once sheets are marked.',
+          accentColor: AppTheme.success,
+        ),
+      );
+    });
+  }
+
   Widget _quickLinksCard(ParentLayoutController? layout) {
-    final actions = <(int, String, IconData)>[
-      (1, 'Child Attendance', Icons.fact_check_outlined),
-      (2, 'Fee Invoices', Icons.payments_outlined),
-      (3, 'Exam Results', Icons.assignment_turned_in_outlined),
-      (4, 'Notices & Updates', Icons.campaign_outlined),
+    final actions = <(int, String, IconData, Color)>[
+      (1, 'Child Attendance', Icons.fact_check_rounded, AppTheme.success),
+      (2, 'Fee Invoices', Icons.payments_rounded, AppTheme.warning),
+      (3, 'Exam Results', Icons.assignment_turned_in_rounded, AppTheme.indigo),
+      (4, 'Notices & Updates', Icons.campaign_rounded, AppTheme.sky),
     ];
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Parent Quick Links',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
+    return PremiumSectionCard(
+      title: 'Parent Quick Links',
+      subtitle: 'Stay connected with school academics & billing',
+      icon: Icons.explore_rounded,
+      accentColor: AppTheme.warning,
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: actions
+            .map(
+              (a) => PremiumQuickActionTile(
+                icon: a.$3,
+                label: a.$2,
+                accentColor: a.$4,
+                onTap: layout == null ? null : () => layout.selectMenu(a.$1),
               ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: actions
-                  .map(
-                    (a) => ActionChip(
-                      avatar: Icon(a.$3, size: 16, color: AppTheme.primary),
-                      label: Text(a.$2),
-                      onPressed: layout == null
-                          ? null
-                          : () => layout.selectMenu(a.$1),
-                    ),
-                  )
-                  .toList(),
-            ),
-          ],
-        ),
+            )
+            .toList(),
       ),
     );
   }
 
   Widget _updatesCard(ParentPortalDashboardController controller) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return PremiumSectionCard(
+      title: 'Recent School Updates',
+      subtitle: 'Circulars and broadcasts from your school',
+      icon: Icons.campaign_rounded,
+      accentColor: AppTheme.indigo,
+      child: Obx(() {
+        final d = controller.dashboard.value;
+        if (d.recentNotices.isEmpty && d.recentCommunications.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Text(
+              'No school circulars or parent broadcasts yet.',
+              style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+            ),
+          );
+        }
+        return Column(
           children: [
-            const Text(
-              'Recent School Updates',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: AppTheme.textPrimary,
+            ...d.recentNotices.map(
+              (n) => Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppTheme.surfaceMuted,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppTheme.border),
+                ),
+                child: Row(
+                  children: [
+                    ErpStatusPill(
+                      label: n.priority,
+                      color: n.priority == 'Urgent'
+                          ? AppTheme.danger
+                          : AppTheme.indigo,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            n.title,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            n.description,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppTheme.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 12),
-            Obx(() {
-              final d = controller.dashboard.value;
-              if (d.recentNotices.isEmpty && d.recentCommunications.isEmpty) {
-                return const Text(
-                  'No school circulars or parent broadcasts yet.',
-                  style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-                );
-              }
-              return Column(
-                children: [
-                  ...d.recentNotices.map(
-                    (n) => ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: ErpStatusPill(
-                        label: n.priority,
-                        color: n.priority == 'Urgent'
-                            ? Colors.red
-                            : AppTheme.primary,
-                      ),
-                      title: Text(
-                        n.title,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        n.description,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+            ...d.recentCommunications.map(
+              (c) => Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppTheme.surfaceMuted,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppTheme.border),
+                ),
+                child: Row(
+                  children: [
+                    const ErpStatusPill(
+                      label: 'Message',
+                      color: Colors.teal,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            c.subject,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            c.message,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppTheme.textSecondary,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                  ...d.recentCommunications.map(
-                    (c) => ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: const ErpStatusPill(
-                        label: 'Message',
-                        color: Colors.teal,
-                      ),
-                      title: Text(
-                        c.subject,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      subtitle: Text(
-                        c.message,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            }),
+                  ],
+                ),
+              ),
+            ),
           ],
-        ),
-      ),
+        );
+      }),
     );
   }
 }

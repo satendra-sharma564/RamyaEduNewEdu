@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'package:ramyaedu_app/core/theme/app_theme.dart';
+import 'package:ramyaedu_app/shared/widgets/premium_ui_widgets.dart';
 import '../controllers/student_layout_controller.dart';
 import 'student_attendance_page.dart';
 import 'student_dashboard_home.dart';
@@ -21,172 +22,65 @@ class StudentLayout extends StatefulWidget {
 class _StudentLayoutState extends State<StudentLayout> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
+  static const Color _studentAccent = AppTheme.sky;
+
   static const List<IconData> _icons = [
-    Icons.dashboard_outlined,
-    Icons.fact_check_outlined,
-    Icons.payments_outlined,
-    Icons.assignment_turned_in_outlined,
-    Icons.schedule_outlined,
-    Icons.campaign_outlined,
-    Icons.person_outline,
+    Icons.dashboard_rounded,
+    Icons.fact_check_rounded,
+    Icons.payments_rounded,
+    Icons.assignment_turned_in_rounded,
+    Icons.schedule_rounded,
+    Icons.campaign_rounded,
+    Icons.person_rounded,
   ];
 
   Widget _buildSidebar(
     StudentLayoutController controller, {
     bool closeDrawerOnTap = false,
   }) {
-    return Container(
-      width: 260,
-      color: AppTheme.primary,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(22, 28, 16, 22),
-            child: Row(
-              children: [
-                Icon(Icons.school_rounded, color: Colors.white, size: 30),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'RamyaEdu',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 21,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 22),
-            child: Text(
-              'STUDENT PORTAL',
-              style: TextStyle(
-                color: Color(0xFFB8C7DD),
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 1,
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              itemCount: controller.menuItems.length,
-              itemBuilder: (context, index) {
-                return Obx(() {
-                  final isSelected = controller.selectedIndex.value == index;
-                  final item = controller.menuItems[index];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 5),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: () {
-                        controller.selectMenu(index);
-                        if (closeDrawerOnTap) {
-                          _scaffoldKey.currentState?.closeDrawer();
-                        }
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 12,
-                        ),
-                        decoration: BoxDecoration(
-                          color:
-                              isSelected ? AppTheme.accent : Colors.transparent,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(_icons[index], color: Colors.white, size: 19),
-                            const SizedBox(width: 13),
-                            Expanded(
-                              child: Text(
-                                item.title,
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 13,
-                                  fontWeight: isSelected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                });
-              },
-            ),
-          ),
-        ],
+    final items = List.generate(
+      controller.menuItems.length,
+      (i) => SidebarNavItemData(
+        title: controller.menuItems[i].title,
+        icon: i < _icons.length ? _icons[i] : Icons.circle_outlined,
       ),
     );
+
+    return Obx(() {
+      return PremiumSidebarShell(
+        portalBadge: 'STUDENT PORTAL',
+        footerText: 'Student Academic Hub',
+        accentColor: _studentAccent,
+        items: items,
+        selectedIndex: controller.selectedIndex.value,
+        onItemSelected: (index) {
+          controller.selectMenu(index);
+          if (closeDrawerOnTap) {
+            _scaffoldKey.currentState?.closeDrawer();
+          }
+        },
+      );
+    });
   }
 
   PreferredSizeWidget _buildHeader(
     StudentLayoutController controller, {
     required bool showMenuButton,
   }) {
-    return AppBar(
-      toolbarHeight: 72,
-      backgroundColor: AppTheme.surface,
-      elevation: 0,
-      automaticallyImplyLeading: false,
-      leading: showMenuButton
-          ? IconButton(
-              tooltip: 'Open Menu',
-              onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-              icon: const Icon(Icons.menu),
-            )
-          : null,
-      title: Obx(
-        () => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              controller.selectedTitle,
-              style: const TextStyle(
-                color: AppTheme.textPrimary,
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 2),
-            const Text(
-              'Student Portal',
-              style: TextStyle(
-                color: AppTheme.textSecondary,
-                fontSize: 11,
-                fontWeight: FontWeight.normal,
-              ),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        InkWell(
-          onTap: () => controller.selectMenu(6),
-          borderRadius: BorderRadius.circular(50),
-          child: Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE8EEFA),
-              borderRadius: BorderRadius.circular(50),
-            ),
-            child: const Icon(Icons.person_outline, color: AppTheme.primary),
-          ),
-        ),
-        const SizedBox(width: 16),
-      ],
+    return PreferredSize(
+      preferredSize: const Size.fromHeight(74),
+      child: Obx(() {
+        return PremiumHeaderBar(
+          title: controller.selectedTitle,
+          subtitle: 'Student Portal • Attendance, Fees & Results',
+          userLabel: 'Student',
+          userRoleLabel: 'Learner Account',
+          accentColor: _studentAccent,
+          showMenuButton: showMenuButton,
+          onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
+          onProfilePressed: () => controller.selectMenu(6),
+        );
+      }),
     );
   }
 
@@ -240,7 +134,7 @@ class _StudentLayoutState extends State<StudentLayout> {
           key: _scaffoldKey,
           appBar: _buildHeader(controller, showMenuButton: true),
           drawer: Drawer(
-            width: 260,
+            width: 264,
             child: _buildSidebar(controller, closeDrawerOnTap: true),
           ),
           body: _buildContent(controller),

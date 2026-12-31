@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import 'package:ramyaedu_app/core/theme/app_theme.dart';
+import 'package:ramyaedu_app/shared/widgets/erp_module_widgets.dart';
 import '../controllers/google_drive_controller.dart';
 import '../models/google_drive_models.dart';
 
@@ -13,26 +14,10 @@ class SchoolDocumentsPage extends StatelessWidget {
     GoogleDriveController controller,
     SchoolDocumentItem doc,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showErpDeleteDialog(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Document?'),
-        content: Text('Delete "${doc.name}" from Google Drive?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
+      title: 'Delete Document?',
+      message: 'Delete "${doc.name}" from Google Drive?',
     );
 
     if (confirmed == true) {
@@ -61,119 +46,155 @@ class SchoolDocumentsPage extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 960),
+          constraints: const BoxConstraints(maxWidth: 980),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: AppTheme.elevatedCardDecoration,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final compact = constraints.maxWidth < 600;
+                    final leading = Row(
                       children: [
-                        Text(
-                          'School Documents',
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.textPrimary,
+                        Container(
+                          width: 52,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            gradient: AppTheme.primaryActionGradient,
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                          child: const Icon(
+                            Icons.folder_copy_rounded,
+                            color: Colors.white,
+                            size: 25,
                           ),
                         ),
-                        SizedBox(height: 6),
-                        Text(
-                          'Official school circulars, policies, and records stored in your connected Google Drive.',
-                          style: TextStyle(
-                            color: AppTheme.textSecondary,
-                            fontSize: 13,
+                        const SizedBox(width: 16),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'School Documents',
+                                style: TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.3,
+                                  color: AppTheme.textPrimary,
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              Text(
+                                'Official school circulars, policies, and records stored in your connected Google Drive.',
+                                style: TextStyle(
+                                  color: AppTheme.textSecondary,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Refresh documents',
-                    onPressed: controller.fetchDocuments,
-                    icon: const Icon(Icons.refresh),
-                  ),
-                  const SizedBox(width: 8),
-                  Obx(
-                    () => ElevatedButton.icon(
-                      onPressed: controller.isUploadingDoc.value
-                          ? null
-                          : controller.pickAndUploadDocument,
-                      icon: controller.isUploadingDoc.value
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(Icons.upload_file_outlined),
-                      label: Text(
-                        controller.isUploadingDoc.value
-                            ? 'Uploading...'
-                            : 'Upload Document',
-                      ),
-                    ),
-                  ),
-                ],
+                    );
+
+                    final actions = Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            color: AppTheme.surfaceMuted,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppTheme.border),
+                          ),
+                          child: IconButton(
+                            tooltip: 'Refresh documents',
+                            onPressed: controller.fetchDocuments,
+                            icon: const Icon(Icons.refresh_rounded),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Obx(
+                          () => ElevatedButton.icon(
+                            onPressed: controller.isUploadingDoc.value
+                                ? null
+                                : controller.pickAndUploadDocument,
+                            icon: controller.isUploadingDoc.value
+                                ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Icon(Icons.upload_file_rounded),
+                            label: Text(
+                              controller.isUploadingDoc.value
+                                  ? 'Uploading...'
+                                  : 'Upload Document',
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+
+                    if (compact) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          leading,
+                          const SizedBox(height: 14),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: actions,
+                          ),
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: leading),
+                        const SizedBox(width: 16),
+                        actions,
+                      ],
+                    );
+                  },
+                ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
               Obx(() {
                 if (controller.isLoadingDocs.value &&
                     controller.documents.isEmpty) {
-                  return const Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(36),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
+                  return Container(
+                    decoration: AppTheme.elevatedCardDecoration,
+                    padding: const EdgeInsets.all(36),
+                    child: const Center(child: CircularProgressIndicator()),
                   );
                 }
 
                 if (controller.errorMessage.value.isNotEmpty &&
                     controller.documents.isEmpty) {
-                  return Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.error_outline, color: Colors.red),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              controller.errorMessage.value,
-                              style: const TextStyle(color: Colors.red),
-                            ),
-                          ),
-                          OutlinedButton.icon(
-                            onPressed: controller.fetchDocuments,
-                            icon: const Icon(Icons.refresh),
-                            label: const Text('Retry'),
-                          ),
-                        ],
-                      ),
-                    ),
+                  return ErpErrorBanner(
+                    message: controller.errorMessage.value,
+                    onRetry: controller.fetchDocuments,
                   );
                 }
 
                 if (controller.documents.isEmpty) {
-                  return const Card(
-                    child: Padding(
-                      padding: EdgeInsets.all(40),
-                      child: Center(
-                        child: Text(
-                          'No documents uploaded yet. Click Upload Document to add PDF, Word, Excel, PowerPoint, TXT, or CSV files (up to 20 MB).',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: AppTheme.textSecondary),
-                        ),
-                      ),
-                    ),
+                  return const ErpEmptyState(
+                    icon: Icons.folder_open_rounded,
+                    title: 'No Documents Found',
+                    subtitle:
+                        'No documents uploaded yet. Click Upload Document to add PDF, Word, Excel, PowerPoint, TXT, or CSV files (up to 20 MB).',
                   );
                 }
 
-                return Card(
+                return Container(
+                  decoration: AppTheme.elevatedCardDecoration,
+                  clipBehavior: Clip.antiAlias,
                   child: ListView.separated(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -182,32 +203,52 @@ class SchoolDocumentsPage extends StatelessWidget {
                     itemBuilder: (context, index) {
                       final doc = controller.documents[index];
                       return ListTile(
-                        leading: const Icon(
-                          Icons.description_outlined,
-                          color: AppTheme.primary,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 6,
+                        ),
+                        leading: Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: AppTheme.indigo.withOpacity(0.10),
+                            borderRadius: BorderRadius.circular(11),
+                          ),
+                          child: const Icon(
+                            Icons.description_rounded,
+                            color: AppTheme.indigo,
+                          ),
                         ),
                         title: Text(
                           doc.name,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                          ),
                         ),
                         subtitle: Text(
                           '${doc.mimeType} • ${_formatBytes(doc.sizeBytes)}',
-                          style: const TextStyle(fontSize: 12),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.textSecondary,
+                          ),
                         ),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
                               tooltip: 'Download',
-                              icon: const Icon(Icons.download_outlined),
-                              onPressed: () =>
-                                  controller.downloadDocument(doc),
+                              icon: const Icon(
+                                Icons.download_rounded,
+                                color: AppTheme.indigo,
+                              ),
+                              onPressed: () => controller.downloadDocument(doc),
                             ),
                             IconButton(
                               tooltip: 'Delete',
                               icon: const Icon(
-                                Icons.delete_outline,
-                                color: Colors.red,
+                                Icons.delete_outline_rounded,
+                                color: AppTheme.danger,
                               ),
                               onPressed: () =>
                                   _confirmDelete(context, controller, doc),
