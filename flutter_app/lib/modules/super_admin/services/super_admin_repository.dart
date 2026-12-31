@@ -47,4 +47,64 @@ class SuperAdminRepository {
       throw Exception(e.message ?? fallbackError);
     }
   }
+
+  Future<Map<String, dynamic>> putSubscription(
+    String id,
+    Map<String, dynamic> payload,
+  ) async {
+    try {
+      final header = await authHeader();
+      final res = await _dio.put<dynamic>(
+        '/api/super-admin/subscriptions/$id',
+        data: payload,
+        options: Options(headers: {'Authorization': header}),
+      );
+      if (res.data is! Map) {
+        throw Exception('Invalid server response.');
+      }
+      final map = Map<String, dynamic>.from(res.data as Map);
+      if (map['success'] != true) {
+        throw Exception(
+          map['message']?.toString() ?? 'Unable to update subscription.',
+        );
+      }
+      return Map<String, dynamic>.from((map['subscription'] as Map?) ?? {});
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      if (data is Map && data['message'] != null) {
+        throw Exception(data['message'].toString());
+      }
+      throw Exception(e.message ?? 'Unable to update subscription.');
+    }
+  }
+
+  Future<Map<String, dynamic>> renewSubscription(
+    String id,
+    Map<String, dynamic> payload,
+  ) async {
+    try {
+      final header = await authHeader();
+      final res = await _dio.post<dynamic>(
+        '/api/super-admin/subscriptions/$id/renew',
+        data: payload,
+        options: Options(headers: {'Authorization': header}),
+      );
+      if (res.data is! Map) {
+        throw Exception('Invalid server response.');
+      }
+      final map = Map<String, dynamic>.from(res.data as Map);
+      if (map['success'] != true) {
+        throw Exception(
+          map['message']?.toString() ?? 'Unable to renew subscription.',
+        );
+      }
+      return Map<String, dynamic>.from((map['subscription'] as Map?) ?? {});
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      if (data is Map && data['message'] != null) {
+        throw Exception(data['message'].toString());
+      }
+      throw Exception(e.message ?? 'Unable to renew subscription.');
+    }
+  }
 }

@@ -1009,6 +1009,80 @@ void main() {
     final csvString = utf8.decode(AttendanceSheetModel.buildCsvBytes([sheet]));
     expect(csvString, contains('"2026-12-30","Nursery","A","4521","Ramya","Absent","Kavita Rao","Teacher"'));
   });
+
+  testWidgets(
+      'SubscriptionsPage filters, searches, and renders Renew/Edit workflows',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final subCtrl = Get.put(SubscriptionsController(autoFetch: false));
+    subCtrl.items.addAll([
+      SubscriptionItemModel.fromJson({
+        'id': 'sub-101',
+        'schoolId': 'RAMYA-01',
+        'schoolName': 'Ramya Public School',
+        'planName': 'Annual Base Package',
+        'amount': 14999,
+        'currency': 'INR',
+        'billingCycle': 'Annual',
+        'startDate': '2026-12-01',
+        'expiryDate': '2027-11-30',
+        'status': 'Active',
+        'autoRenew': true,
+      }),
+      SubscriptionItemModel.fromJson({
+        'id': 'sub-102',
+        'schoolId': 'BLUE-02',
+        'schoolName': 'Bluebell Academy',
+        'planName': 'Trial Plan',
+        'amount': 0,
+        'currency': 'INR',
+        'billingCycle': 'Monthly',
+        'startDate': '2026-12-01',
+        'expiryDate': '2026-12-15',
+        'status': 'Expired',
+      }),
+    ]);
+
+    await tester.pumpWidget(
+      GetMaterialApp(
+        theme: AppTheme.lightTheme,
+        home: const Scaffold(body: SubscriptionsPage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Subscription Management'), findsOneWidget);
+    expect(find.text('Ramya Public School (RAMYA-01)'), findsOneWidget);
+    expect(find.text('Bluebell Academy (BLUE-02)'), findsOneWidget);
+    expect(find.text('Renew'), findsNWidgets(2));
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Expired'));
+    await tester.pumpAndSettle();
+    expect(find.text('Bluebell Academy (BLUE-02)'), findsOneWidget);
+    expect(find.text('Ramya Public School (RAMYA-01)'), findsNothing);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Renew').first);
+    await tester.tap(find.text('Renew').first);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Renew Subscription • Ramya Public School'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Assign Subscription'));
+    await tester.pumpAndSettle();
+    expect(find.text('Assign School Subscription'), findsOneWidget);
+    expect(find.text('Create Subscription'), findsOneWidget);
+  });
 }
 
 class _FakeDriveRepo extends GoogleDriveRepository {

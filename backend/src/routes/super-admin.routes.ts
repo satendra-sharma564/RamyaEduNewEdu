@@ -12,7 +12,12 @@ import {
 
 const router = Router();
 
-export const subscriptionSchema = z.object({
+const isoDateString = z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD');
+
+export const subscriptionBaseSchema = z.object({
     schoolId: z.string().trim().min(2).max(60),
     schoolName: z.string().trim().min(2).max(160),
     planName: z.string().trim().min(2).max(80),
@@ -21,14 +26,39 @@ export const subscriptionSchema = z.object({
     billingCycle: z
         .enum(['Annual', 'Quarterly', 'Monthly', 'Custom'])
         .default('Annual'),
-    startDate: z.string().trim().min(8).max(30),
-    expiryDate: z.string().trim().min(8).max(30),
+    startDate: isoDateString,
+    expiryDate: isoDateString,
     status: z
         .enum(['Active', 'Trial', 'Expired', 'Cancelled'])
         .default('Active'),
     autoRenew: z.boolean().default(false),
     notes: z.string().trim().max(400).optional().default(''),
 });
+
+export const subscriptionSchema = subscriptionBaseSchema.refine(
+    (data) => data.expiryDate >= data.startDate,
+    {
+        message: 'Expiry date must be on or after start date',
+        path: ['expiryDate'],
+    }
+);
+
+export const subscriptionRenewSchema = z
+    .object({
+        startDate: isoDateString,
+        expiryDate: isoDateString,
+        planName: z.string().trim().min(2).max(80).optional(),
+        amount: z.coerce.number().min(0).max(10000000).optional(),
+        billingCycle: z
+            .enum(['Annual', 'Quarterly', 'Monthly', 'Custom'])
+            .optional(),
+        autoRenew: z.boolean().optional(),
+        notes: z.string().trim().max(400).optional(),
+    })
+    .refine((data) => data.expiryDate >= data.startDate, {
+        message: 'New expiry date must be on or after start date',
+        path: ['expiryDate'],
+    });
 
 export const licenseSchema = z.object({
     schoolId: z.string().trim().min(2).max(60),
@@ -342,11 +372,128 @@ router.patch(
                     ...refreshed.data(),
                     createdAt: toIso(refreshed.data()?.createdAt),
                     updatedAt: toIso(refreshed.data()?.updatedAt),
+                    renewedAt: toIso(refreshed.data()?.renewedAt),
                 },
             });
         } catch (error) {
             console.error('Update subscription status error:', error);
             sendError(res, 'Unable to update subscription', 500);
+        }
+    }
+);
+
+router.put(
+    '/subscriptions/:id',
+    verifyFirebaseToken,
+    requireRole('super_admin'),
+    async (req, res) => {
+        try {
+            const id = paramId(req.params.id);
+            const docRef = db.collection('subscriptions').doc(id);
+            if (!(await docRef.get()).exists) {
+                sendError(res, 'Subscription not found', 404);
+                return;
+            }
+
+            const parsed = subscriptionSchema.safeParse(req.body);
+            if (!parsed.success) {
+                sendError(
+                    res,
+                    parsed.error.issues[0]?.message || 'Invalid subscription details'
+                );
+                return;
+            }
+
+            const now = Timestamp.now();
+            const updates = {
+                ...parsed.data,
+                updatedBy: (req as AuthenticatedRequest).user?.uid ?? '',
+                updatedAt: now,
+            };
+            await docRef.update(updates);
+            const refreshed = await docRef.get();
+
+            res.status(200).json({
+                success: true,
+                subscription: {
+                    id,
+                    ...refreshed.data(),
+                    createdAt: toIso(refreshed.data()?.createdAt),
+                    updatedAt: toIso(refreshed.data()?.updatedAt),
+                    renewedAt: toIso(refreshed.data()?.renewedAt),
+                },
+            });
+        } catch (error) {
+            console.error('Edit subscription error:', error);
+            sendError(res, 'Unable to update subscription', 500);
+        }
+    }
+);
+
+router.post(
+    '/subscriptions/:id/renew',
+    verifyFirebaseToken,
+    requireRole('super_admin'),
+    async (req, res) => {
+        try {
+            const id = paramId(req.params.id);
+            const docRef = db.collection('subscriptions').doc(id);
+            const snap = await docRef.get();
+            if (!snap.exists) {
+                sendError(res, 'Subscription not found', 404);
+                return;
+            }
+
+            const parsed = subscriptionRenewSchema.safeParse(req.body);
+            if (!parsed.success) {
+                sendError(
+                    res,
+                    parsed.error.issues[0]?.message || 'Invalid renewal details'
+                );
+                return;
+            }
+
+            const now = Timestamp.now();
+            const updates: Record<string, unknown> = {
+                startDate: parsed.data.startDate,
+                expiryDate: parsed.data.expiryDate,
+                status: 'Active',
+                renewedBy: (req as AuthenticatedRequest).user?.uid ?? '',
+                renewedAt: now,
+                updatedAt: now,
+            };
+            if (parsed.data.planName !== undefined) {
+                updates.planName = parsed.data.planName;
+            }
+            if (parsed.data.amount !== undefined) {
+                updates.amount = parsed.data.amount;
+            }
+            if (parsed.data.billingCycle !== undefined) {
+                updates.billingCycle = parsed.data.billingCycle;
+            }
+            if (parsed.data.autoRenew !== undefined) {
+                updates.autoRenew = parsed.data.autoRenew;
+            }
+            if (parsed.data.notes !== undefined) {
+                updates.notes = parsed.data.notes;
+            }
+
+            await docRef.update(updates);
+            const refreshed = await docRef.get();
+
+            res.status(200).json({
+                success: true,
+                subscription: {
+                    id,
+                    ...refreshed.data(),
+                    createdAt: toIso(refreshed.data()?.createdAt),
+                    updatedAt: toIso(refreshed.data()?.updatedAt),
+                    renewedAt: toIso(refreshed.data()?.renewedAt),
+                },
+            });
+        } catch (error) {
+            console.error('Renew subscription error:', error);
+            sendError(res, 'Unable to renew subscription', 500);
         }
     }
 );

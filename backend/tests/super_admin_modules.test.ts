@@ -6,6 +6,7 @@ import {
     licenseSchema,
     paymentSchema,
     platformSettingsSchema,
+    subscriptionRenewSchema,
     subscriptionSchema,
     supportTicketSchema,
 } from '../src/routes/super-admin.routes.js';
@@ -84,4 +85,28 @@ test('super-admin schemas validate tickets, platform settings, school status & k
 
     const key = generateLicenseKey('sch-01');
     assert.match(key, /^RAMYA-SCH01-\d{4}-[A-F0-9]{8}$/);
+
+    // Invalid date or expiry before start must be rejected cleanly
+    assert.equal(
+        subscriptionSchema.safeParse({
+            schoolId: 'SCH-001',
+            schoolName: 'Sunrise Public School',
+            planName: 'Annual Standard',
+            amount: 14999,
+            startDate: '2027-05-10',
+            expiryDate: '2026-05-10',
+            status: 'Active',
+        }).success,
+        false
+    );
+
+    assert.equal(
+        subscriptionRenewSchema.safeParse({
+            startDate: '2027-01-01',
+            expiryDate: '2027-12-31',
+            amount: 16000,
+            billingCycle: 'Annual',
+        }).success,
+        true
+    );
 });

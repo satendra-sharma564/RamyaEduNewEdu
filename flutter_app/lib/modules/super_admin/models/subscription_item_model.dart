@@ -11,6 +11,7 @@ class SubscriptionItemModel {
   final String status;
   final bool autoRenew;
   final String notes;
+  final String renewedAt;
 
   const SubscriptionItemModel({
     required this.id,
@@ -25,7 +26,30 @@ class SubscriptionItemModel {
     required this.status,
     this.autoRenew = false,
     this.notes = '',
+    this.renewedAt = '',
   });
+
+  int? get daysRemaining {
+    final parsed = DateTime.tryParse(expiryDate);
+    if (parsed == null) return null;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final exp = DateTime(parsed.year, parsed.month, parsed.day);
+    return exp.difference(today).inDays;
+  }
+
+  bool get isPastExpiry {
+    final d = daysRemaining;
+    return d != null && d < 0;
+  }
+
+  bool get isExpiringSoon {
+    final d = daysRemaining;
+    return (status == 'Active' || status == 'Trial') &&
+        d != null &&
+        d >= 0 &&
+        d <= 30;
+  }
 
   factory SubscriptionItemModel.fromJson(Map<String, dynamic> json) {
     return SubscriptionItemModel(
@@ -41,6 +65,7 @@ class SubscriptionItemModel {
       status: (json['status'] ?? 'Active').toString(),
       autoRenew: json['autoRenew'] == true,
       notes: (json['notes'] ?? '').toString(),
+      renewedAt: (json['renewedAt'] ?? '').toString(),
     );
   }
 }
