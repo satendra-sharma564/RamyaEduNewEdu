@@ -154,7 +154,10 @@ class TeacherAttendancePage extends StatelessWidget {
                 itemBuilder: (_, index) {
                   final stu = roster[index];
                   return Obx(() {
-                    final st = controller.statusFor(stu.id);
+                    final st = controller.statusFor(
+                      stu.id,
+                      admissionNo: stu.admissionNo,
+                    );
                     return ListTile(
                       title: Text(
                         stu.name,
@@ -170,8 +173,11 @@ class TeacherAttendancePage extends StatelessWidget {
                           ButtonSegment(value: 'Late', label: Text('L')),
                         ],
                         selected: {st},
-                        onSelectionChanged: (sel) =>
-                            controller.setStatus(stu.id, sel.first),
+                        onSelectionChanged: (sel) => controller.setStatus(
+                          stu.id,
+                          sel.first,
+                          admissionNo: stu.admissionNo,
+                        ),
                       ),
                     );
                   });

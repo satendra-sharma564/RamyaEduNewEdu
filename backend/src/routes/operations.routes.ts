@@ -9,6 +9,12 @@ import {
     type AuthenticatedRequest,
 } from '../middleware/auth.middleware.js';
 import { resolveSchoolAdminContext } from '../utils/school-access.js';
+import {
+    buildAttendanceCsv,
+    buildAttendanceSheetKey,
+    queryAttendanceSheets,
+    resolveAdminDisplayName,
+} from '../utils/attendance-helpers.js';
 
 const router = Router();
 
@@ -90,21 +96,77 @@ router.get(
             );
             if (!schoolId) return;
 
-            const date = String(req.query.date ?? '').trim();
             const ref = db
                 .collection('schools')
                 .doc(schoolId)
                 .collection('attendance');
 
-            const snap = date
-                ? await ref.where('date', '==', date).get()
-                : await ref.orderBy('date', 'desc').limit(30).get();
+            const sheets = await queryAttendanceSheets(ref, {
+                date: String(req.query.date ?? '').trim(),
+                startDate: String(req.query.startDate ?? '').trim(),
+                endDate: String(req.query.endDate ?? '').trim(),
+                className: String(req.query.className ?? '').trim(),
+                section: String(req.query.section ?? '').trim(),
+                limit: 120,
+            });
 
-            const sheets = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
             res.status(200).json({ success: true, sheets });
         } catch (error) {
             console.error('List attendance error:', error);
             sendError(res, 'Unable to load attendance records', 500);
+        }
+    }
+);
+
+router.get(
+    '/attendance/report',
+    verifyFirebaseToken,
+    requireRole('school_admin'),
+    async (req, res) => {
+        try {
+            const schoolId = await resolveSchoolAdminContext(
+                req as AuthenticatedRequest,
+                res
+            );
+            if (!schoolId) return;
+
+            const ref = db
+                .collection('schools')
+                .doc(schoolId)
+                .collection('attendance');
+
+            const date = String(req.query.date ?? '').trim();
+            const startDate = String(req.query.startDate ?? '').trim();
+            const endDate = String(req.query.endDate ?? '').trim();
+            const className = String(req.query.className ?? '').trim();
+            const section = String(req.query.section ?? '').trim();
+
+            const sheets = await queryAttendanceSheets(ref, {
+                date,
+                startDate,
+                endDate,
+                className,
+                section,
+                limit: 365,
+            });
+
+            const csv = buildAttendanceCsv(sheets);
+            const suffix = date
+                ? date
+                : startDate || endDate
+                    ? `${startDate || 'start'}_to_${endDate || 'latest'}`
+                    : 'recent';
+            const filename = `attendance_report_${suffix.replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`;
+
+            res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+            res.setHeader(
+                'Content-Disposition',
+                `attachment; filename="${filename}"`
+            );
+            res.status(200).send(csv);
+        } catch (error) {
+            console.error('Download attendance report error:', error);
+            sendError(res, 'Unable to generate attendance report', 500);
         }
     }
 );
@@ -131,27 +193,35 @@ router.post(
             }
 
             const { date, className, section, records } = parsed.data;
-            const sheetId = `${date}_${className.replace(/\s+/g, '_')}_${section}`;
+            const sheetId = buildAttendanceSheetKey(date, className, section);
             const docRef = db
                 .collection('schools')
                 .doc(schoolId)
                 .collection('attendance')
                 .doc(sheetId);
 
+            const authReq = req as AuthenticatedRequest;
             const payload = {
                 date,
                 className,
                 section,
                 records,
                 schoolId,
-                updatedBy: (req as AuthenticatedRequest).user?.uid ?? '',
+                updatedBy: authReq.user?.uid ?? '',
+                markedByUid: authReq.user?.uid ?? '',
+                markedByName: resolveAdminDisplayName(authReq),
+                markedByRole: 'school_admin',
                 updatedAt: Timestamp.now(),
             };
             await docRef.set(payload, { merge: true });
 
             res.status(200).json({
                 success: true,
-                sheet: { id: docRef.id, ...payload },
+                sheet: {
+                    id: docRef.id,
+                    ...payload,
+                    updatedAt: payload.updatedAt.toDate().toISOString(),
+                },
             });
         } catch (error) {
             console.error('Mark attendance error:', error);

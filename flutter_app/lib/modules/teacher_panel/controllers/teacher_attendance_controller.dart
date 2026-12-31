@@ -46,10 +46,26 @@ class TeacherAttendanceController extends GetxController {
     }).toList();
   }
 
-  String statusFor(String studentId) => draftStatuses[studentId] ?? 'Present';
+  static String _admKey(String adm) =>
+      adm.trim().isEmpty ? '' : 'adm:${adm.trim().toLowerCase()}';
 
-  void setStatus(String studentId, String status) {
+  String statusFor(String studentId, {String admissionNo = ''}) {
+    if (draftStatuses.containsKey(studentId)) {
+      return draftStatuses[studentId]!;
+    }
+    final ak = _admKey(admissionNo);
+    if (ak.isNotEmpty && draftStatuses.containsKey(ak)) {
+      return draftStatuses[ak]!;
+    }
+    return 'Present';
+  }
+
+  void setStatus(String studentId, String status, {String admissionNo = ''}) {
     draftStatuses[studentId] = status;
+    final ak = _admKey(admissionNo);
+    if (ak.isNotEmpty) {
+      draftStatuses[ak] = status;
+    }
   }
 
   Future<void> fetchAttendance() async {
@@ -78,9 +94,16 @@ class TeacherAttendanceController extends GetxController {
       );
       sheets.assignAll(list);
 
+      draftStatuses.clear();
       for (final sheet in list) {
         for (final rec in sheet.records) {
-          draftStatuses[rec.studentId] = rec.status;
+          if (rec.studentId.isNotEmpty) {
+            draftStatuses[rec.studentId] = rec.status;
+          }
+          final ak = _admKey(rec.admissionNo);
+          if (ak.isNotEmpty) {
+            draftStatuses[ak] = rec.status;
+          }
         }
       }
     } catch (e) {
@@ -104,29 +127,36 @@ class TeacherAttendanceController extends GetxController {
 
     try {
       isSubmitting.value = true;
-      final records = roster
-          .map((s) => AttendanceEntry(
+      final grouped = <String, List<TeacherStudentSummary>>{};
+      for (final s in roster) {
+        final key = '${s.className}|||${s.section}';
+        grouped.putIfAbsent(key, () => []).add(s);
+      }
+
+      for (final group in grouped.values) {
+        final first = group.first;
+        final records = group
+            .map(
+              (s) => AttendanceEntry(
                 studentId: s.id,
                 studentName: s.name,
                 admissionNo: s.admissionNo,
-                status: statusFor(s.id),
-              ).toPayload())
-          .toList();
+                status: statusFor(s.id, admissionNo: s.admissionNo),
+              ).toPayload(),
+            )
+            .toList();
 
-      await repository.runGuarded<void>(
-        (auth) => repository.api.markAttendance(auth, {
-          'date': selectedDate.value,
-          'className': selectedClass.value == 'All'
-              ? roster.first.className
-              : selectedClass.value,
-          'section': selectedSection.value == 'All'
-              ? roster.first.section
-              : selectedSection.value,
-          'records': records,
-        }),
-        (_) {},
-        'Unable to mark attendance.',
-      );
+        await repository.runGuarded<void>(
+          (auth) => repository.api.markAttendance(auth, {
+            'date': selectedDate.value,
+            'className': first.className,
+            'section': first.section,
+            'records': records,
+          }),
+          (_) {},
+          'Unable to mark attendance.',
+        );
+      }
 
       Get.snackbar(
         'Attendance Saved',

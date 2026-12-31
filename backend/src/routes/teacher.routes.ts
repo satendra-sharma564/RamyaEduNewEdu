@@ -9,6 +9,10 @@ import {
 } from '../middleware/auth.middleware.js';
 import { resolveTeacherContext } from '../utils/school-access.js';
 import {
+    buildAttendanceSheetKey,
+    queryAttendanceSheets,
+} from '../utils/attendance-helpers.js';
+import {
     attendanceBatchSchema,
     examResultsSchema,
 } from './operations.routes.js';
@@ -239,19 +243,23 @@ router.get(
             );
             if (!ctx) return;
 
-            const date = String(req.query.date ?? '').trim();
             const ref = db
                 .collection('schools')
                 .doc(ctx.schoolId)
                 .collection('attendance');
 
-            const snap = date
-                ? await ref.where('date', '==', date).get()
-                : await ref.orderBy('date', 'desc').limit(30).get();
+            const sheets = await queryAttendanceSheets(ref, {
+                date: String(req.query.date ?? '').trim(),
+                startDate: String(req.query.startDate ?? '').trim(),
+                endDate: String(req.query.endDate ?? '').trim(),
+                className: String(req.query.className ?? '').trim(),
+                section: String(req.query.section ?? '').trim(),
+                limit: 60,
+            });
 
             res.status(200).json({
                 success: true,
-                sheets: snap.docs.map((d) => ({ id: d.id, ...d.data() })),
+                sheets,
             });
         } catch (error) {
             console.error('Teacher list attendance error:', error);
@@ -281,9 +289,11 @@ router.post(
                 return;
             }
 
-            const key = `${parsed.data.date}_${parsed.data.className}_${parsed.data.section}`
-                .toLowerCase()
-                .replace(/[^a-z0-9_-]/g, '_');
+            const key = buildAttendanceSheetKey(
+                parsed.data.date,
+                parsed.data.className,
+                parsed.data.section
+            );
 
             const docRef = db
                 .collection('schools')
@@ -296,13 +306,18 @@ router.post(
                 schoolId: ctx.schoolId,
                 markedByUid: ctx.uid,
                 markedByName: ctx.name,
+                markedByRole: 'teacher',
                 updatedAt: Timestamp.now(),
             };
             await docRef.set(payload, { merge: true });
 
             res.status(200).json({
                 success: true,
-                sheet: { id: docRef.id, ...payload },
+                sheet: {
+                    id: docRef.id,
+                    ...payload,
+                    updatedAt: payload.updatedAt.toDate().toISOString(),
+                },
             });
         } catch (error) {
             console.error('Teacher mark attendance error:', error);

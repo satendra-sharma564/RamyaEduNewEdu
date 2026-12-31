@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -5,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:ramyaedu_app/core/theme/app_theme.dart';
 import 'package:ramyaedu_app/layouts/views/school_admin_layout.dart';
 import 'package:ramyaedu_app/modules/attendance/controllers/attendance_controller.dart';
+import 'package:ramyaedu_app/modules/attendance/models/attendance_sheet_model.dart';
 import 'package:ramyaedu_app/modules/attendance/views/attendance_page.dart';
 import 'package:ramyaedu_app/modules/classes/controllers/classes_controller.dart';
 import 'package:ramyaedu_app/modules/classes/models/school_class_model.dart';
@@ -936,6 +939,75 @@ void main() {
       launchedUri?.toString(),
       'https://accounts.google.com/o/oauth2/v2/auth?state=abc',
     );
+  });
+
+  testWidgets(
+      'AttendancePage shows teacher-marked records, date-wise history & CSV export',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final stuCtrl = Get.put(StudentController(autoFetch: false));
+    stuCtrl.students.add(
+      const StudentModel(
+        id: 'stu-9',
+        name: 'Ramya',
+        admissionNo: '4521',
+        className: 'Nursery',
+        section: 'A',
+        phone: '9876543210',
+        status: 'Active',
+      ),
+    );
+
+    final attCtrl = Get.put(AttendanceController(autoFetch: false));
+    attCtrl.selectedDate.value = '2026-12-30';
+    final sheet = AttendanceSheetModel.fromJson({
+      'id': '2026-12-30_nursery_a',
+      'date': '2026-12-30',
+      'className': 'Nursery',
+      'section': 'A',
+      'markedByUid': 'tch-1',
+      'markedByName': 'Kavita Rao',
+      'markedByRole': 'teacher',
+      'updatedAt': '2026-12-30T09:10:00.000Z',
+      'records': [
+        {
+          'studentId': 'stu-9',
+          'studentName': 'Ramya',
+          'admissionNo': '4521',
+          'status': 'Absent',
+        },
+      ],
+    });
+    attCtrl.recentSheets.add(sheet);
+    attCtrl.historySheets.add(sheet);
+    attCtrl.draftStatuses['stu-9'] = 'Absent';
+    attCtrl.savedRecordKeys.add('stu-9');
+
+    await tester.pumpWidget(
+      GetMaterialApp(
+        theme: AppTheme.lightTheme,
+        home: const Scaffold(body: AttendancePage()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Teacher: Kavita Rao'), findsOneWidget);
+    expect(find.text('Saved: Absent'), findsOneWidget);
+    expect(find.text('Download Report'), findsOneWidget);
+
+    await tester.tap(find.text('Date-Wise Sheets & Reports'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Date-Wise Attendance Lookup & CSV Export'), findsOneWidget);
+    expect(find.text('2026-12-30'), findsOneWidget);
+    expect(find.text('Absent: 1'), findsOneWidget);
+
+    final csvString = utf8.decode(AttendanceSheetModel.buildCsvBytes([sheet]));
+    expect(csvString, contains('"2026-12-30","Nursery","A","4521","Ramya","Absent","Kavita Rao","Teacher"'));
   });
 }
 

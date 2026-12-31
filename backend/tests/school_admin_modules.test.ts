@@ -19,6 +19,11 @@ import {
     transportRouteSchema,
 } from '../src/routes/campus.routes.js';
 import { schoolSettingsSchema } from '../src/routes/dashboard-and-settings.routes.js';
+import {
+    buildAttendanceCsv,
+    buildAttendanceSheetKey,
+    dedupeAndSerializeSheets,
+} from '../src/utils/attendance-helpers.js';
 
 test('academics schemas validate staff, classes, and timetable slots cleanly', () => {
     assert.equal(
@@ -154,4 +159,68 @@ test('campus & settings schemas validate transport, library, notices, communicat
         }).success,
         true
     );
+});
+
+test('attendance helpers unify teacher/admin keys, deduplicate legacy docs & export safe CSV', () => {
+    assert.equal(
+        buildAttendanceSheetKey('2026-12-31', 'Class 10', 'A'),
+        '2026-12-31_class_10_a'
+    );
+
+    const deduped = dedupeAndSerializeSheets([
+        {
+            id: '2026-12-31_Nursery_A',
+            data: {
+                date: '2026-12-31',
+                className: 'Nursery',
+                section: 'A',
+                updatedAt: '2026-12-31T08:00:00.000Z',
+                records: [
+                    {
+                        studentId: 's1',
+                        studentName: 'Ramya',
+                        admissionNo: '1',
+                        status: 'Present',
+                    },
+                ],
+            },
+        },
+        {
+            id: '2026-12-31_nursery_a',
+            data: {
+                date: '2026-12-31',
+                className: 'Nursery',
+                section: 'A',
+                markedByUid: 'tch-1',
+                markedByName: 'Kavita Rao',
+                markedByRole: 'teacher',
+                updatedAt: '2026-12-31T09:15:00.000Z',
+                records: [
+                    {
+                        studentId: 's1',
+                        studentName: 'Ramya',
+                        admissionNo: '1',
+                        status: 'Absent',
+                    },
+                    {
+                        studentId: 's2',
+                        studentName: '=FORMULA',
+                        admissionNo: '2',
+                        status: 'Late',
+                    },
+                ],
+            },
+        },
+    ]);
+
+    assert.equal(deduped.length, 1);
+    assert.equal(deduped[0].markedByName, 'Kavita Rao');
+    assert.equal(deduped[0].markedByRole, 'teacher');
+    assert.equal(deduped[0].absentCount, 1);
+    assert.equal(deduped[0].lateCount, 1);
+
+    const csv = buildAttendanceCsv(deduped);
+    assert.ok(csv.startsWith('\uFEFF"Date","Class","Section"'));
+    assert.ok(csv.includes('Kavita Rao'));
+    assert.ok(csv.includes('"\'=FORMULA"'));
 });

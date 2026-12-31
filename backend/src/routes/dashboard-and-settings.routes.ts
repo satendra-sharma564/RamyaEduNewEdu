@@ -9,6 +9,7 @@ import {
     type AuthenticatedRequest,
 } from '../middleware/auth.middleware.js';
 import { resolveSchoolAdminContext } from '../utils/school-access.js';
+import { dedupeAndSerializeSheets } from '../utils/attendance-helpers.js';
 
 const router = Router();
 
@@ -101,15 +102,19 @@ router.get(
                 }
             }
 
+            const dedupedSheets = dedupeAndSerializeSheets(
+                attendanceSnap.docs.map((doc) => ({
+                    id: doc.id,
+                    data: doc.data() as Record<string, unknown>,
+                }))
+            );
+
             let presentCount = 0;
             let markedCount = 0;
-            for (const doc of attendanceSnap.docs) {
-                const records = Array.isArray(doc.data().records)
-                    ? doc.data().records
-                    : [];
-                for (const rec of records) {
+            for (const sheet of dedupedSheets) {
+                for (const rec of sheet.records) {
                     markedCount++;
-                    if (rec?.status === 'Present' || rec?.status === 'Late') {
+                    if (rec.status === 'Present' || rec.status === 'Late') {
                         presentCount++;
                     }
                 }
