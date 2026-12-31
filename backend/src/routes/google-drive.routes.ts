@@ -21,6 +21,7 @@ import {
 import {
     decryptGoogleToken,
 } from '../utils/google-token-encryption.js';
+import { requireActiveSubscriptionGuard } from '../utils/subscription-enforcement.js';
 
 const router = Router();
 
@@ -93,6 +94,7 @@ router.get(
     '/connect',
     verifyFirebaseToken,
     requireRole('school_admin'),
+    requireActiveSubscriptionGuard,
     async (req, res) => {
         try {
             const authenticatedReq = req as AuthenticatedRequest;
@@ -365,6 +367,7 @@ router.get(
     '/status',
     verifyFirebaseToken,
     requireRole('school_admin'),
+    requireActiveSubscriptionGuard,
     async (req, res) => {
         try {
             const authenticatedReq = req as AuthenticatedRequest;
@@ -433,6 +436,7 @@ router.post(
     '/disconnect',
     verifyFirebaseToken,
     requireRole('school_admin'),
+    requireActiveSubscriptionGuard,
     async (req, res) => {
         try {
             const authenticatedReq = req as AuthenticatedRequest;

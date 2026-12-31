@@ -87,19 +87,26 @@ class _StudentLayoutState extends State<StudentLayout> {
   Widget _buildContent(StudentLayoutController controller) {
     return Container(
       color: AppTheme.background,
-      child: Obx(() {
-        final index = controller.selectedIndex.value;
-        return switch (index) {
-          0 => const StudentDashboardHome(),
-          1 => const StudentAttendancePage(),
-          2 => const StudentFeesPage(),
-          3 => const StudentResultsPage(),
-          4 => const StudentTimetablePage(),
-          5 => const StudentNoticesPage(),
-          6 => const StudentProfilePage(),
-          _ => const StudentDashboardHome(),
-        };
-      }),
+      child: Column(
+        children: [
+          const SubscriptionReadOnlyBanner(),
+          Expanded(
+            child: Obx(() {
+              final index = controller.selectedIndex.value;
+              return switch (index) {
+                0 => const StudentDashboardHome(),
+                1 => const StudentAttendancePage(),
+                2 => const StudentFeesPage(),
+                3 => const StudentResultsPage(),
+                4 => const StudentTimetablePage(),
+                5 => const StudentNoticesPage(),
+                6 => const StudentProfilePage(),
+                _ => const StudentDashboardHome(),
+              };
+            }),
+          ),
+        ],
+      ),
     );
   }
 

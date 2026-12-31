@@ -9,6 +9,7 @@ import 'package:ramyaedu_app/layouts/views/school_admin_layout.dart';
 import 'package:ramyaedu_app/modules/attendance/controllers/attendance_controller.dart';
 import 'package:ramyaedu_app/modules/attendance/models/attendance_sheet_model.dart';
 import 'package:ramyaedu_app/modules/attendance/views/attendance_page.dart';
+import 'package:ramyaedu_app/modules/auth/models/auth_me_response.dart';
 import 'package:ramyaedu_app/modules/classes/controllers/classes_controller.dart';
 import 'package:ramyaedu_app/modules/classes/models/school_class_model.dart';
 import 'package:ramyaedu_app/modules/classes/views/classes_page.dart';
@@ -1081,7 +1082,21 @@ void main() {
     await tester.tap(find.text('Assign Subscription'));
     await tester.pumpAndSettle();
     expect(find.text('Assign School Subscription'), findsOneWidget);
+    expect(find.text('Custom Read-Only Grace Days (Optional)'), findsOneWidget);
     expect(find.text('Create Subscription'), findsOneWidget);
+
+    final access = SubscriptionAccessInfo.fromJson({
+      'accessMode': 'read_only',
+      'reasonCode': 'SUBSCRIPTION_READ_ONLY',
+      'message': 'Subscription expired. Read-Only grace active.',
+      'expiryDate': '2026-12-20',
+      'readOnlyEndsOn': '2027-01-04',
+      'graceDaysTotal': 15,
+      'graceDaysRemaining': 4,
+    });
+    expect(access.isReadOnly, isTrue);
+    expect(access.graceDaysTotal, 15);
+    expect(access.graceDaysRemaining, 4);
   });
 }
 

@@ -123,7 +123,9 @@ class PlatformSettingsPage extends StatelessWidget {
                                 controller: controller.graceDaysCtrl,
                                 keyboardType: TextInputType.number,
                                 decoration: const InputDecoration(
-                                  labelText: 'Default Grace Days *',
+                                  labelText: 'Read-Only Grace Days (Default 15) *',
+                                  helperText:
+                                      'Days after expiry before automatic full portal block',
                                 ),
                               ),
                             ),

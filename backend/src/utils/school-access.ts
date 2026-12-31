@@ -6,6 +6,7 @@ import { db } from '../config/firebase.js';
 import type { AuthenticatedRequest } from '../middleware/auth.middleware.js';
 import { getGoogleDriveClient } from '../config/google-drive.js';
 import { decryptGoogleToken } from './google-token-encryption.js';
+import { enforceSchoolSubscriptionForRequest } from './subscription-enforcement.js';
 
 export type SchoolDocumentCategory = 'Documents' | 'Students';
 
@@ -28,6 +29,11 @@ export async function resolveSchoolAdminContext(
             success: false,
             message: 'School ownership verification failed',
         });
+        return null;
+    }
+
+    const allowed = await enforceSchoolSubscriptionForRequest(schoolId, req, res);
+    if (!allowed) {
         return null;
     }
 
@@ -218,6 +224,10 @@ async function resolveStaffMemberContext(
         return null;
     }
 
+    if (!(await enforceSchoolSubscriptionForRequest(schoolId, req, res))) {
+        return null;
+    }
+
     const staffId = typeof u.staffId === 'string' ? u.staffId : '';
     let employeeId = String(u.employeeId ?? '');
     let subjectOrDepartment = String(u.subjectOrDepartment ?? '');
@@ -356,6 +366,10 @@ export async function resolveStudentContext(
         return null;
     }
 
+    if (!(await enforceSchoolSubscriptionForRequest(schoolId, req, res))) {
+        return null;
+    }
+
     const stuSnap = await db
         .collection('schools')
         .doc(schoolId)
@@ -466,6 +480,10 @@ export async function resolveParentContext(
             success: false,
             message: 'School account is inactive or unavailable',
         });
+        return null;
+    }
+
+    if (!(await enforceSchoolSubscriptionForRequest(schoolId, req, res))) {
         return null;
     }
 

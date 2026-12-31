@@ -14,7 +14,7 @@ class PlatformSettingsModel {
     this.supportPhone = '+91-9000000000',
     this.defaultCurrency = 'INR',
     this.defaultTrialDays = 14,
-    this.defaultGraceDays = 14,
+    this.defaultGraceDays = 15,
     this.maintenanceMode = false,
     this.allowNewRegistrations = true,
   });
@@ -26,7 +26,7 @@ class PlatformSettingsModel {
       supportPhone: (json['supportPhone'] ?? '+91-9000000000').toString(),
       defaultCurrency: (json['defaultCurrency'] ?? 'INR').toString(),
       defaultTrialDays: (json['defaultTrialDays'] as num?)?.toInt() ?? 14,
-      defaultGraceDays: (json['defaultGraceDays'] as num?)?.toInt() ?? 14,
+      defaultGraceDays: (json['defaultGraceDays'] as num?)?.toInt() ?? 15,
       maintenanceMode: json['maintenanceMode'] == true,
       allowNewRegistrations: json['allowNewRegistrations'] != false,
     );

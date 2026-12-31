@@ -10,6 +10,7 @@ import {
 import { auth, db } from '../config/firebase.js';
 import { FieldValue } from 'firebase-admin/firestore';
 import { z } from 'zod';
+import { enforceSchoolSubscriptionForRequest } from '../utils/subscription-enforcement.js';
 
 const router = Router();
 
@@ -104,6 +105,16 @@ router.get(
                     success: false,
                     message: 'School ownership verification failed',
                 });
+                return;
+            }
+
+            if (
+                !(await enforceSchoolSubscriptionForRequest(
+                    schoolId,
+                    authenticatedReq,
+                    res
+                ))
+            ) {
                 return;
             }
 

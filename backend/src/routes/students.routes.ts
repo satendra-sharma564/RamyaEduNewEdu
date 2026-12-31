@@ -14,6 +14,7 @@ import {
     getSchoolDriveSubfolder,
     getVerifiedSchoolId,
 } from '../utils/school-access.js';
+import { enforceSchoolSubscriptionForRequest } from '../utils/subscription-enforcement.js';
 
 const router = Router();
 
@@ -139,6 +140,10 @@ async function resolveSchoolContext(
     const schoolId = await getVerifiedSchoolId(uid);
     if (!schoolId) {
         sendError(res, 'School ownership verification failed', 403);
+        return null;
+    }
+
+    if (!(await enforceSchoolSubscriptionForRequest(schoolId, req, res))) {
         return null;
     }
 

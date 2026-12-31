@@ -1,7 +1,9 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import 'package:ramyaedu_app/core/theme/app_theme.dart';
+import 'package:ramyaedu_app/modules/auth/controllers/auth_controller.dart';
 
 class SidebarNavItemData {
   final String title;
@@ -1326,5 +1328,56 @@ class _PremiumQuickActionTileState extends State<PremiumQuickActionTile> {
         ),
       ),
     );
+  }
+}
+
+/// Prominent Read-Only grace banner shown across school portals during the 15-day / custom post-expiry grace window.
+class SubscriptionReadOnlyBanner extends StatelessWidget {
+  const SubscriptionReadOnlyBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!Get.isRegistered<AuthController>()) {
+      return const SizedBox.shrink();
+    }
+    final authCtrl = Get.find<AuthController>();
+    return Obx(() {
+      final access = authCtrl.subscriptionAccess.value;
+      if (access == null || !access.isReadOnly) {
+        return const SizedBox.shrink();
+      }
+      final daysText =
+          '${access.graceDaysRemaining} day(s) remaining before full block';
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
+        decoration: BoxDecoration(
+          color: AppTheme.warning.withOpacity(0.14),
+          border: Border(
+            bottom: BorderSide(color: AppTheme.warning.withOpacity(0.45)),
+          ),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.warning_amber_rounded,
+              color: Color(0xFFB45309),
+              size: 20,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Read-Only Mode ($daysText) • ${access.message}',
+                style: const TextStyle(
+                  color: Color(0xFF78350F),
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    });
   }
 }

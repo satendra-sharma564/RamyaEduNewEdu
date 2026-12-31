@@ -173,9 +173,16 @@ class _RoleAuthGateState extends State<RoleAuthGate> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Access Restricted',
-                    style: TextStyle(
+                  Text(
+                    _authController.errorMessage.value
+                            .toLowerCase()
+                            .contains('subscription') ||
+                        _authController.errorMessage.value
+                            .toLowerCase()
+                            .contains('suspended')
+                        ? 'Portal Suspended'
+                        : 'Access Restricted',
+                    style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
                       color: AppTheme.textPrimary,

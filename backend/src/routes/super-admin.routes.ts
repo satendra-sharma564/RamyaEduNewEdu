@@ -9,6 +9,11 @@ import {
     requireRole,
     type AuthenticatedRequest,
 } from '../middleware/auth.middleware.js';
+import {
+    computeSchoolAccessState,
+    reactivateSchoolOnSubscriptionGrant,
+    type RawSubscriptionRecord,
+} from '../utils/subscription-enforcement.js';
 
 const router = Router();
 
@@ -32,6 +37,13 @@ export const subscriptionBaseSchema = z.object({
         .enum(['Active', 'Trial', 'Expired', 'Cancelled'])
         .default('Active'),
     autoRenew: z.boolean().default(false),
+    gracePeriodDays: z.coerce
+        .number()
+        .int()
+        .min(0)
+        .max(365)
+        .nullable()
+        .optional(),
     notes: z.string().trim().max(400).optional().default(''),
 });
 
@@ -53,6 +65,13 @@ export const subscriptionRenewSchema = z
             .enum(['Annual', 'Quarterly', 'Monthly', 'Custom'])
             .optional(),
         autoRenew: z.boolean().optional(),
+        gracePeriodDays: z.coerce
+            .number()
+            .int()
+            .min(0)
+            .max(365)
+            .nullable()
+            .optional(),
         notes: z.string().trim().max(400).optional(),
     })
     .refine((data) => data.expiryDate >= data.startDate, {
@@ -284,18 +303,58 @@ router.get(
     requireRole('super_admin'),
     async (_req, res) => {
         try {
-            const snap = await db
-                .collection('subscriptions')
-                .orderBy('createdAt', 'desc')
-                .get();
+            const [snap, settingsSnap, schoolsSnap] = await Promise.all([
+                db.collection('subscriptions').orderBy('createdAt', 'desc').get(),
+                db.collection('platform_settings').doc('general').get(),
+                db.collection('schools').get(),
+            ]);
+            const policy = settingsSnap.exists ? settingsSnap.data() ?? {} : {};
+            const defaultGrace = Number(policy.defaultGraceDays ?? 15);
+            const defaultTrial = Number(policy.defaultTrialDays ?? 14);
+            const schoolStatusById = new Map<string, string>();
+            for (const sd of schoolsSnap.docs) {
+                const st = String(sd.data().status ?? 'active');
+                schoolStatusById.set(sd.id.toLowerCase(), st);
+                const code = String(sd.data().schoolCode ?? '').trim();
+                if (code) schoolStatusById.set(code.toLowerCase(), st);
+            }
+
+            const allSubs: RawSubscriptionRecord[] = snap.docs.map((d) => ({
+                id: d.id,
+                ...(d.data() as Record<string, unknown>),
+            }));
+
+            const items = snap.docs.map((d) => {
+                const data = d.data();
+                const sid = String(data.schoolId ?? '').trim();
+                const access = computeSchoolAccessState({
+                    schoolId: sid,
+                    schoolStatus:
+                        schoolStatusById.get(sid.toLowerCase()) ?? 'active',
+                    subscriptions: allSubs,
+                    platformPolicy: {
+                        defaultTrialDays: defaultTrial,
+                        defaultGraceDays: defaultGrace,
+                    },
+                });
+                return {
+                    id: d.id,
+                    ...data,
+                    effectiveGraceDays:
+                        data.gracePeriodDays ?? defaultGrace,
+                    accessMode: access.accessMode,
+                    readOnlyEndsOn: access.readOnlyEndsOn,
+                    graceDaysRemaining: access.graceDaysRemaining,
+                    createdAt: toIso(data.createdAt),
+                    updatedAt: toIso(data.updatedAt),
+                    renewedAt: toIso(data.renewedAt),
+                };
+            });
+
             res.status(200).json({
                 success: true,
-                subscriptions: snap.docs.map((d) => ({
-                    id: d.id,
-                    ...d.data(),
-                    createdAt: toIso(d.data().createdAt),
-                    updatedAt: toIso(d.data().updatedAt),
-                })),
+                defaultGraceDays: defaultGrace,
+                subscriptions: items,
             });
         } catch (error) {
             console.error('List subscriptions error:', error);
@@ -323,11 +382,19 @@ router.post(
             const docRef = db.collection('subscriptions').doc();
             const payload = {
                 ...parsed.data,
+                gracePeriodDays: parsed.data.gracePeriodDays ?? null,
                 createdBy: (req as AuthenticatedRequest).user?.uid ?? '',
                 createdAt: now,
                 updatedAt: now,
             };
             await docRef.set(payload);
+
+            if (
+                parsed.data.status === 'Active' ||
+                parsed.data.status === 'Trial'
+            ) {
+                await reactivateSchoolOnSubscriptionGrant(parsed.data.schoolId);
+            }
 
             res.status(201).json({
                 success: true,
@@ -358,12 +425,18 @@ router.patch(
                 return;
             }
             const docRef = db.collection('subscriptions').doc(id);
-            if (!(await docRef.get()).exists) {
+            const existingSnap = await docRef.get();
+            if (!existingSnap.exists) {
                 sendError(res, 'Subscription not found', 404);
                 return;
             }
             const now = Timestamp.now();
             await docRef.update({ status, updatedAt: now });
+            if (status === 'Active' || status === 'Trial') {
+                await reactivateSchoolOnSubscriptionGrant(
+                    String(existingSnap.data()?.schoolId ?? '')
+                );
+            }
             const refreshed = await docRef.get();
             res.status(200).json({
                 success: true,
@@ -407,10 +480,17 @@ router.put(
             const now = Timestamp.now();
             const updates = {
                 ...parsed.data,
+                gracePeriodDays: parsed.data.gracePeriodDays ?? null,
                 updatedBy: (req as AuthenticatedRequest).user?.uid ?? '',
                 updatedAt: now,
             };
             await docRef.update(updates);
+            if (
+                parsed.data.status === 'Active' ||
+                parsed.data.status === 'Trial'
+            ) {
+                await reactivateSchoolOnSubscriptionGrant(parsed.data.schoolId);
+            }
             const refreshed = await docRef.get();
 
             res.status(200).json({
@@ -474,11 +554,17 @@ router.post(
             if (parsed.data.autoRenew !== undefined) {
                 updates.autoRenew = parsed.data.autoRenew;
             }
+            if (parsed.data.gracePeriodDays !== undefined) {
+                updates.gracePeriodDays = parsed.data.gracePeriodDays;
+            }
             if (parsed.data.notes !== undefined) {
                 updates.notes = parsed.data.notes;
             }
 
             await docRef.update(updates);
+            await reactivateSchoolOnSubscriptionGrant(
+                String(snap.data()?.schoolId ?? '')
+            );
             const refreshed = await docRef.get();
 
             res.status(200).json({
@@ -1015,7 +1101,7 @@ router.get(
                     supportPhone: d.supportPhone ?? '+91-9000000000',
                     defaultCurrency: d.defaultCurrency ?? 'INR',
                     defaultTrialDays: Number(d.defaultTrialDays ?? 14),
-                    defaultGraceDays: Number(d.defaultGraceDays ?? 14),
+                    defaultGraceDays: Number(d.defaultGraceDays ?? 15),
                     maintenanceMode: Boolean(d.maintenanceMode ?? false),
                     allowNewRegistrations: Boolean(
                         d.allowNewRegistrations ?? true

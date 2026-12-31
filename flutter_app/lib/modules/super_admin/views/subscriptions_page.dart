@@ -110,6 +110,11 @@ class SubscriptionsPage extends StatelessWidget {
       text: existing?.expiryDate ?? _suggestedExpiry(startCtrl.text, billingCycle),
     );
     final notesCtrl = TextEditingController(text: existing?.notes ?? '');
+    final customGraceCtrl = TextEditingController(
+      text: existing?.gracePeriodDays != null
+          ? '${existing!.gracePeriodDays}'
+          : '',
+    );
     String status = existing?.status ?? 'Active';
     bool autoRenew = existing?.autoRenew ?? false;
 
@@ -309,6 +314,25 @@ class SubscriptionsPage extends StatelessWidget {
                       onChanged: (v) => setState(() => autoRenew = v),
                     ),
                     TextFormField(
+                      controller: customGraceCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Custom Read-Only Grace Days (Optional)',
+                        hintText: 'Leave blank for default (15 days)',
+                        helperText:
+                            'After expiry, school enters Read-Only for these days, then Full Block.',
+                      ),
+                      validator: (v) {
+                        final raw = (v ?? '').trim();
+                        if (raw.isEmpty) return null;
+                        final n = int.tryParse(raw);
+                        return (n == null || n < 0 || n > 365)
+                            ? 'Enter 0 to 365 days'
+                            : null;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
                       controller: notesCtrl,
                       decoration: const InputDecoration(labelText: 'Notes'),
                     ),
@@ -339,6 +363,9 @@ class SubscriptionsPage extends StatelessWidget {
                           'expiryDate': expiryCtrl.text.trim(),
                           'status': status,
                           'autoRenew': autoRenew,
+                          'gracePeriodDays': customGraceCtrl.text.trim().isEmpty
+                              ? null
+                              : int.parse(customGraceCtrl.text.trim()),
                           'notes': notesCtrl.text.trim(),
                         };
                         final ok = isEdit
@@ -386,6 +413,9 @@ class SubscriptionsPage extends StatelessWidget {
       text: sub.amount.toStringAsFixed(0),
     );
     final notesCtrl = TextEditingController(text: sub.notes);
+    final customGraceCtrl = TextEditingController(
+      text: sub.gracePeriodDays != null ? '${sub.gracePeriodDays}' : '',
+    );
     bool autoRenew = sub.autoRenew;
 
     await showDialog<void>(
@@ -540,6 +570,23 @@ class SubscriptionsPage extends StatelessWidget {
                       onChanged: (v) => setState(() => autoRenew = v),
                     ),
                     TextFormField(
+                      controller: customGraceCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Custom Read-Only Grace Days (Optional)',
+                        hintText: 'Leave blank for default (15 days)',
+                      ),
+                      validator: (v) {
+                        final raw = (v ?? '').trim();
+                        if (raw.isEmpty) return null;
+                        final n = int.tryParse(raw);
+                        return (n == null || n < 0 || n > 365)
+                            ? 'Enter 0 to 365 days'
+                            : null;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
                       controller: notesCtrl,
                       decoration: const InputDecoration(labelText: 'Renewal Notes'),
                     ),
@@ -568,6 +615,9 @@ class SubscriptionsPage extends StatelessWidget {
                             'amount': double.parse(amountCtrl.text.trim()),
                             'billingCycle': billingCycle,
                             'autoRenew': autoRenew,
+                            'gracePeriodDays': customGraceCtrl.text.trim().isEmpty
+                                ? null
+                                : int.parse(customGraceCtrl.text.trim()),
                             'notes': notesCtrl.text.trim(),
                           },
                         );
@@ -822,24 +872,57 @@ class SubscriptionsPage extends StatelessWidget {
                           ),
                         ),
                         DataCell(
-                          Text(
-                            '${sub.startDate} -> ${sub.expiryDate}$termHint',
-                            style: TextStyle(
-                              color: sub.isPastExpiry
-                                  ? AppTheme.danger
-                                  : sub.isExpiringSoon
-                                      ? AppTheme.warning
-                                      : AppTheme.textPrimary,
-                              fontWeight: (sub.isPastExpiry || sub.isExpiringSoon)
-                                  ? FontWeight.w600
-                                  : FontWeight.normal,
-                            ),
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${sub.startDate} -> ${sub.expiryDate}$termHint',
+                                style: TextStyle(
+                                  color: sub.isPastExpiry
+                                      ? AppTheme.danger
+                                      : sub.isExpiringSoon
+                                          ? AppTheme.warning
+                                          : AppTheme.textPrimary,
+                                  fontWeight: (sub.isPastExpiry ||
+                                          sub.isExpiringSoon)
+                                      ? FontWeight.w600
+                                      : FontWeight.normal,
+                                ),
+                              ),
+                              Text(
+                                sub.gracePeriodDays != null
+                                    ? 'Custom Read-Only: ${sub.gracePeriodDays}d'
+                                    : 'Read-Only Grace: ${sub.effectiveGraceDays}d',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: AppTheme.textSecondary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         DataCell(
-                          ErpStatusPill(
-                            label: sub.status,
-                            color: _statusColor(sub.status),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: [
+                              ErpStatusPill(
+                                label: sub.status,
+                                color: _statusColor(sub.status),
+                              ),
+                              if (sub.accessMode == 'read_only')
+                                ErpStatusPill(
+                                  label:
+                                      'Read-Only (${sub.graceDaysRemaining}d)',
+                                  color: AppTheme.warning,
+                                )
+                              else if (sub.accessMode == 'blocked')
+                                const ErpStatusPill(
+                                  label: 'Blocked',
+                                  color: AppTheme.danger,
+                                ),
+                            ],
                           ),
                         ),
                         DataCell(

@@ -22,7 +22,7 @@ class PlatformSettingsController extends GetxController {
   final supportPhoneCtrl = TextEditingController(text: '+91-9000000000');
   final currencyCtrl = TextEditingController(text: 'INR');
   final trialDaysCtrl = TextEditingController(text: '14');
-  final graceDaysCtrl = TextEditingController(text: '14');
+  final graceDaysCtrl = TextEditingController(text: '15');
 
   final RxBool maintenanceMode = false.obs;
   final RxBool allowNewRegistrations = true.obs;
@@ -74,7 +74,7 @@ class PlatformSettingsController extends GetxController {
           'supportPhone': supportPhoneCtrl.text.trim(),
           'defaultCurrency': currencyCtrl.text.trim().toUpperCase(),
           'defaultTrialDays': int.tryParse(trialDaysCtrl.text.trim()) ?? 14,
-          'defaultGraceDays': int.tryParse(graceDaysCtrl.text.trim()) ?? 14,
+          'defaultGraceDays': int.tryParse(graceDaysCtrl.text.trim()) ?? 15,
           'maintenanceMode': maintenanceMode.value,
           'allowNewRegistrations': allowNewRegistrations.value,
         }),

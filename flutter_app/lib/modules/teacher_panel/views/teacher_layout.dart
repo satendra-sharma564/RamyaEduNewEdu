@@ -87,19 +87,26 @@ class _TeacherLayoutState extends State<TeacherLayout> {
   Widget _buildContent(TeacherLayoutController controller) {
     return Container(
       color: AppTheme.background,
-      child: Obx(() {
-        final index = controller.selectedIndex.value;
-        return switch (index) {
-          0 => const TeacherDashboardHome(),
-          1 => const TeacherClassesPage(),
-          2 => const TeacherAttendancePage(),
-          3 => const TeacherExamsPage(),
-          4 => const TeacherTimetablePage(),
-          5 => const TeacherNoticesPage(),
-          6 => const TeacherProfilePage(),
-          _ => const TeacherDashboardHome(),
-        };
-      }),
+      child: Column(
+        children: [
+          const SubscriptionReadOnlyBanner(),
+          Expanded(
+            child: Obx(() {
+              final index = controller.selectedIndex.value;
+              return switch (index) {
+                0 => const TeacherDashboardHome(),
+                1 => const TeacherClassesPage(),
+                2 => const TeacherAttendancePage(),
+                3 => const TeacherExamsPage(),
+                4 => const TeacherTimetablePage(),
+                5 => const TeacherNoticesPage(),
+                6 => const TeacherProfilePage(),
+                _ => const TeacherDashboardHome(),
+              };
+            }),
+          ),
+        ],
+      ),
     );
   }
 

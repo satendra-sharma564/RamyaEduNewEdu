@@ -10,6 +10,11 @@ class SubscriptionItemModel {
   final String expiryDate;
   final String status;
   final bool autoRenew;
+  final int? gracePeriodDays;
+  final int effectiveGraceDays;
+  final String accessMode;
+  final String readOnlyEndsOn;
+  final int graceDaysRemaining;
   final String notes;
   final String renewedAt;
 
@@ -25,6 +30,11 @@ class SubscriptionItemModel {
     required this.expiryDate,
     required this.status,
     this.autoRenew = false,
+    this.gracePeriodDays,
+    this.effectiveGraceDays = 15,
+    this.accessMode = 'active',
+    this.readOnlyEndsOn = '',
+    this.graceDaysRemaining = 15,
     this.notes = '',
     this.renewedAt = '',
   });
@@ -52,6 +62,9 @@ class SubscriptionItemModel {
   }
 
   factory SubscriptionItemModel.fromJson(Map<String, dynamic> json) {
+    final customGraceRaw = json['gracePeriodDays'];
+    final customGrace =
+        customGraceRaw is num ? customGraceRaw.toInt() : null;
     return SubscriptionItemModel(
       id: (json['id'] ?? '').toString(),
       schoolId: (json['schoolId'] ?? '').toString(),
@@ -64,6 +77,13 @@ class SubscriptionItemModel {
       expiryDate: (json['expiryDate'] ?? '').toString(),
       status: (json['status'] ?? 'Active').toString(),
       autoRenew: json['autoRenew'] == true,
+      gracePeriodDays: customGrace,
+      effectiveGraceDays:
+          (json['effectiveGraceDays'] as num?)?.toInt() ?? customGrace ?? 15,
+      accessMode: (json['accessMode'] ?? 'active').toString(),
+      readOnlyEndsOn: (json['readOnlyEndsOn'] ?? '').toString(),
+      graceDaysRemaining:
+          (json['graceDaysRemaining'] as num?)?.toInt() ?? 0,
       notes: (json['notes'] ?? '').toString(),
       renewedAt: (json['renewedAt'] ?? '').toString(),
     );

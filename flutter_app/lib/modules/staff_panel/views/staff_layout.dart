@@ -140,6 +140,7 @@ class _StaffLayoutState extends State<StaffLayout> {
                 child: Column(
                   children: [
                     _buildHeader(layoutCtrl, dashCtrl, isDesktop),
+                    const SubscriptionReadOnlyBanner(),
                     Expanded(
                       child: Obx(
                         () => _buildPage(layoutCtrl.selectedIndex.value),

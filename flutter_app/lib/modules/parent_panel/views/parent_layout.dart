@@ -125,18 +125,25 @@ class _ParentLayoutState extends State<ParentLayout> {
   Widget _buildContent(ParentLayoutController controller) {
     return Container(
       color: AppTheme.background,
-      child: Obx(() {
-        final index = controller.selectedIndex.value;
-        return switch (index) {
-          0 => const ParentDashboardHome(),
-          1 => const ParentAttendancePage(),
-          2 => const ParentFeesPage(),
-          3 => const ParentResultsPage(),
-          4 => const ParentNoticesPage(),
-          5 => const ParentProfilePage(),
-          _ => const ParentDashboardHome(),
-        };
-      }),
+      child: Column(
+        children: [
+          const SubscriptionReadOnlyBanner(),
+          Expanded(
+            child: Obx(() {
+              final index = controller.selectedIndex.value;
+              return switch (index) {
+                0 => const ParentDashboardHome(),
+                1 => const ParentAttendancePage(),
+                2 => const ParentFeesPage(),
+                3 => const ParentResultsPage(),
+                4 => const ParentNoticesPage(),
+                5 => const ParentProfilePage(),
+                _ => const ParentDashboardHome(),
+              };
+            }),
+          ),
+        ],
+      ),
     );
   }
 

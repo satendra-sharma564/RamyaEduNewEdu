@@ -9,6 +9,12 @@ import {
 } from '../middleware/auth.middleware.js';
 
 import { auth, db } from '../config/firebase.js';
+import {
+    enforceSchoolSubscriptionForRequest,
+    evaluateAndSyncSchoolAccess,
+    resolveUserSchoolId,
+    type SubscriptionAccessState,
+} from '../utils/subscription-enforcement.js';
 
 const router = Router();
 
@@ -18,7 +24,7 @@ const profileSchema = z.object({
 });
 
 // GET: Logged-in user's authentication details
-router.get('/me', verifyFirebaseToken, (req, res) => {
+router.get('/me', verifyFirebaseToken, async (req, res) => {
     const authenticatedReq = req as AuthenticatedRequest;
 
     // Prevent browser caching of authentication responses.
@@ -29,10 +35,31 @@ router.get('/me', verifyFirebaseToken, (req, res) => {
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
 
+    let subscriptionAccess: SubscriptionAccessState | null = null;
+    const role = authenticatedReq.user?.role ?? '';
+    const uid = authenticatedReq.user?.uid ?? '';
+    if (uid && role && role !== 'super_admin') {
+        const schoolId = await resolveUserSchoolId(uid);
+        if (schoolId) {
+            subscriptionAccess = await evaluateAndSyncSchoolAccess(schoolId);
+            if (subscriptionAccess.accessMode === 'blocked') {
+                res.status(403).json({
+                    success: false,
+                    code: subscriptionAccess.reasonCode,
+                    accessMode: 'blocked',
+                    message: subscriptionAccess.message,
+                    subscriptionAccess,
+                });
+                return;
+            }
+        }
+    }
+
     res.status(200).json({
         success: true,
         message: 'Authentication successful',
         user: authenticatedReq.user,
+        ...(subscriptionAccess ? { subscriptionAccess } : {}),
     });
 });
 // GET: Logged-in user's profile
@@ -130,6 +157,18 @@ router.put('/profile', verifyFirebaseToken, async (req, res) => {
         const userRef = db.collection('users').doc(uid);
         const userSnapshot = await userRef.get();
         const existingProfile = userSnapshot.data();
+
+        // Enforce active subscription before allowing profile updates for school roles
+        if (role && role !== 'super_admin' && existingProfile?.schoolId) {
+            const allowed = await enforceSchoolSubscriptionForRequest(
+                String(existingProfile.schoolId),
+                authenticatedReq,
+                res
+            );
+            if (!allowed) {
+                return;
+            }
+        }
 
         // Never allow the client to change UID, role or schoolId.
         if (

@@ -14,6 +14,7 @@ class AuthController extends GetxController {
 
   final currentUser = Rxn<User>();
   final backendUser = Rxn<AuthUserModel>();
+  final subscriptionAccess = Rxn<SubscriptionAccessInfo>();
 
   final isBackendVerified = false.obs;
 
@@ -106,6 +107,7 @@ class AuthController extends GetxController {
       final response = await _authRepository.getCurrentUser();
 
       backendUser.value = response.user;
+      subscriptionAccess.value = response.subscriptionAccess;
       isBackendVerified.value = true;
 
       return true;
@@ -125,6 +127,7 @@ class AuthController extends GetxController {
 
   void clearBackendUser() {
     backendUser.value = null;
+    subscriptionAccess.value = null;
     isBackendVerified.value = false;
   }
 

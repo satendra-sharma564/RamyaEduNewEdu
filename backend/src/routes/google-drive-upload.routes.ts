@@ -14,6 +14,7 @@ import {
 
 import { getGoogleDriveClient } from '../config/google-drive.js';
 import { decryptGoogleToken } from '../utils/google-token-encryption.js';
+import { requireActiveSubscriptionGuard } from '../utils/subscription-enforcement.js';
 
 const router = Router();
 
@@ -87,6 +88,7 @@ router.post(
     '/branding/:assetType',
     verifyFirebaseToken,
     requireRole('school_admin'),
+    requireActiveSubscriptionGuard,
     upload.single('file'),
     async (req, res) => {
         try {
@@ -341,6 +343,7 @@ router.get(
     '/branding',
     verifyFirebaseToken,
     requireRole('school_admin'),
+    requireActiveSubscriptionGuard,
     async (req, res) => {
         try {
             const authenticatedReq = req as AuthenticatedRequest;

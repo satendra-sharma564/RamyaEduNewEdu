@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../shared/widgets/premium_ui_widgets.dart';
 import '../../modules/attendance/views/attendance_page.dart';
 import '../../modules/classes/views/classes_page.dart';
 import '../../modules/communication/views/communication_page.dart';
@@ -142,30 +143,37 @@ class _SchoolAdminLayoutState extends State<SchoolAdminLayout> {
   Widget _buildContent(SchoolAdminLayoutController controller) {
     return Container(
       color: AppTheme.background,
-      child: Obx(() {
-        final index = controller.selectedIndex.value;
+      child: Column(
+        children: [
+          const SubscriptionReadOnlyBanner(),
+          Expanded(
+            child: Obx(() {
+              final index = controller.selectedIndex.value;
 
-        return switch (index) {
-          0 => const DashboardHome(),
-          1 => const StudentHome(),
-          2 => const TeachersPage(),
-          3 => const ClassesPage(),
-          4 => const AttendancePage(),
-          5 => const FeesPage(),
-          6 => const ExaminationsPage(),
-          7 => const TimetablePage(),
-          8 => const TransportPage(),
-          9 => const LibraryPage(),
-          10 => const NoticesPage(),
-          11 => const CommunicationPage(),
-          12 => const SchoolDocumentsPage(),
-          13 => const SchoolBrandingPage(),
-          14 => const GoogleDrivePage(),
-          15 => const SchoolSettingsPage(),
-          16 => const SchoolAdminProfilePage(),
-          _ => const DashboardHome(),
-        };
-      }),
+              return switch (index) {
+                0 => const DashboardHome(),
+                1 => const StudentHome(),
+                2 => const TeachersPage(),
+                3 => const ClassesPage(),
+                4 => const AttendancePage(),
+                5 => const FeesPage(),
+                6 => const ExaminationsPage(),
+                7 => const TimetablePage(),
+                8 => const TransportPage(),
+                9 => const LibraryPage(),
+                10 => const NoticesPage(),
+                11 => const CommunicationPage(),
+                12 => const SchoolDocumentsPage(),
+                13 => const SchoolBrandingPage(),
+                14 => const GoogleDrivePage(),
+                15 => const SchoolSettingsPage(),
+                16 => const SchoolAdminProfilePage(),
+                _ => const DashboardHome(),
+              };
+            }),
+          ),
+        ],
+      ),
     );
   }
 }
